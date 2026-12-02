@@ -6,6 +6,8 @@ import { ArrowLeft, ArrowRight, Calendar, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getPublishedArticleBySlug, getPublishedArticles } from "@/server/queries/content";
+import { getT } from "@/lib/i18n/server";
+import { localizeDate, localizeReadTime } from "@/lib/i18n";
 import { Breadcrumbs } from "@/components/public/breadcrumbs";
 import { ShareButton } from "@/components/public/share-button";
 import { CoverImage } from "@/components/ui/cover-image";
@@ -36,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BeritaDetailPage({ params }: Props) {
   const { slug } = await params;
+  const { t, lang } = await getT();
   const [a, all] = await Promise.all([getPublishedArticleBySlug(slug), getPublishedArticles()]);
   if (!a) notFound();
   const related = [...all.filter((x) => x.id !== a.slug && x.category === a.category), ...all.filter((x) => x.id !== a.slug && x.category !== a.category)].slice(0, 3);
@@ -59,21 +62,21 @@ export default async function BeritaDetailPage({ params }: Props) {
       <header className="relative overflow-hidden bg-primary-950 text-white pt-28 pb-20 sm:pt-32 sm:pb-28">
         <div className="absolute inset-0 bg-gradient-to-br from-primary-950 via-primary-900 to-teal-950/80 opacity-95" />
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <Breadcrumbs tone="light" items={[{ label: "Beranda", href: "/" }, { label: "Berita", href: "/berita" }, { label: a.title }]} />
+          <Breadcrumbs tone="light" ariaLabel={t("Jejak halaman")} items={[{ label: t("Beranda"), href: "/" }, { label: t("Berita"), href: "/berita" }, { label: a.title }]} />
           <div>
             <Badge variant="secondary" className="text-[10px]">
-              {a.category}
+              {t(a.category)}
             </Badge>
           </div>
           <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">{a.title}</h1>
           <div className="flex flex-wrap items-center gap-4 text-xs text-stone-300">
             <span className="flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-secondary-400" />
-              <time dateTime={a.publishedISO}>{a.dateLabel}</time>
+              <time dateTime={a.publishedISO}>{localizeDate(lang, a.dateLabel)}</time>
             </span>
             <span className="flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-secondary-400" />
-              {a.readTime} baca
+              {localizeReadTime(lang, a.readTime)}
             </span>
           </div>
         </div>
@@ -98,7 +101,7 @@ export default async function BeritaDetailPage({ params }: Props) {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-stone-200">
             <Link href="/berita" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-800 hover:underline">
-              <ArrowLeft className="w-4 h-4" /> Semua berita
+              <ArrowLeft className="w-4 h-4" /> {t("Semua berita")}
             </Link>
             <ShareButton title={a.title} />
           </div>
@@ -107,7 +110,7 @@ export default async function BeritaDetailPage({ params }: Props) {
         {related.length > 0 && (
           <section aria-labelledby="berita-terkait" className="pt-6 space-y-5">
             <h2 id="berita-terkait" className="font-editorial text-2xl font-bold text-primary-950">
-              Berita Lainnya
+              {t("Berita Lainnya")}
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {related.map((r) => (
@@ -120,12 +123,12 @@ export default async function BeritaDetailPage({ params }: Props) {
                       <CoverImage src={r.imageUrl} alt={r.title} sizes="(min-width: 640px) 240px, 100vw" />
                     </div>
                     <div className="p-4 space-y-1.5 flex-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-secondary-600">{r.category}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-secondary-600">{t(r.category)}</span>
                       <h3 className="font-heading font-bold text-sm text-stone-900 group-hover:text-primary-800 leading-snug line-clamp-3">{r.title}</h3>
-                      <p className="text-[11px] text-stone-500">{r.date}</p>
+                      <p className="text-[11px] text-stone-500">{localizeDate(lang, r.date)}</p>
                     </div>
                     <span className="px-4 pb-4 text-xs font-semibold text-primary-800 inline-flex items-center gap-1">
-                      Baca <ArrowRight className="w-3.5 h-3.5" />
+                      {t("Baca")} <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </Link>
                 </li>

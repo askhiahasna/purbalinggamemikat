@@ -6,6 +6,8 @@ import Image from "next/image";
 import type * as Leaflet from "leaflet";
 import { Search, LocateFixed, Loader2, MapPin, RotateCcw, AlertCircle } from "lucide-react";
 import { formatKm, haversineKm, type LatLng } from "@/lib/geo";
+import { useT } from "@/components/public/language-provider";
+import type { TFunction } from "@/lib/i18n";
 import { WishlistButton } from "./wishlist";
 
 export interface MapPoint {
@@ -34,7 +36,7 @@ const TILE_URL = process.env.NEXT_PUBLIC_MAP_TILE_URL || "https://tile.openstree
 const TILE_ATTR = process.env.NEXT_PUBLIC_MAP_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 /** Isi popup dibuat lewat DOM + textContent (bukan innerHTML) agar nama/teks dari CMS tidak bisa menyuntik HTML. */
-function buildPopup(p: MapPoint): HTMLElement {
+function buildPopup(p: MapPoint, t: TFunction): HTMLElement {
   const root = document.createElement("div");
   root.className = "pm-popup";
   if (p.image) {
@@ -48,7 +50,7 @@ function buildPopup(p: MapPoint): HTMLElement {
   title.textContent = p.name;
   const meta = document.createElement("div");
   meta.className = "pm-popup-meta";
-  meta.textContent = `${p.groupLabel} • Kec. ${p.district}`;
+  meta.textContent = `${t(p.groupLabel)} • ${t("Kec. {name}", { name: p.district })}`;
   root.append(title, meta);
   if (p.price) {
     const price = document.createElement("div");
@@ -61,20 +63,21 @@ function buildPopup(p: MapPoint): HTMLElement {
   if (p.href.startsWith("/")) {
     const a = document.createElement("a");
     a.href = p.href;
-    a.textContent = p.kind === "destinasi" ? "Lihat detail" : p.kind === "kuliner" ? "Lihat kuliner" : "Lihat penginapan";
+    a.textContent = p.kind === "destinasi" ? t("Lihat detail") : p.kind === "kuliner" ? t("Lihat kuliner") : t("Lihat penginapan");
     links.append(a);
   }
   const route = document.createElement("a");
   route.href = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
   route.target = "_blank";
   route.rel = "noopener noreferrer";
-  route.textContent = "Petunjuk arah";
+  route.textContent = t("Petunjuk arah");
   links.append(route);
   root.append(links);
   return root;
 }
 
 export function InteractiveMap({ points, focus }: { points: MapPoint[]; focus?: { kind: string; slug: string } | null }) {
+  const { t, lang } = useT();
   const containerRef = React.useRef<HTMLDivElement>(null);
   const mapRef = React.useRef<Leaflet.Map | null>(null);
   const layerRef = React.useRef<Leaflet.LayerGroup | null>(null);
@@ -94,9 +97,9 @@ export function InteractiveMap({ points, focus }: { points: MapPoint[]; focus?: 
 
   const groups = React.useMemo(() => {
     const m = new Map<string, string>();
-    for (const p of points) m.set(`${p.kind}:${p.groupKey}`, `${KIND_LABEL[p.kind]} — ${p.groupLabel}`);
+    for (const p of points) m.set(`${p.kind}:${p.groupKey}`, `${t(KIND_LABEL[p.kind])} — ${t(p.groupLabel)}`);
     return [...m.entries()].sort((a, b) => a[1].localeCompare(b[1]));
-  }, [points]);
+  }, [points, t]);
   const districts = React.useMemo(() => [...new Set(points.map((p) => p.district))].sort(), [points]);
 
   const visible = React.useMemo(() => {
@@ -151,7 +154,7 @@ export function InteractiveMap({ points, focus }: { points: MapPoint[]; focus?: 
         iconAnchor: [15, 30],
         popupAnchor: [0, -28],
       });
-      const marker = L.marker([p.lat, p.lng], { icon, title: p.name, keyboard: true }).bindPopup(buildPopup(p), { maxWidth: 260 });
+      const marker = L.marker([p.lat, p.lng], { icon, title: p.name, keyboard: true }).bindPopup(buildPopup(p, t), { maxWidth: 260 });
       marker.on("click", () => setSelected(p.id));
       marker.addTo(layer);
       markersRef.current.set(p.id, marker);
@@ -160,7 +163,7 @@ export function InteractiveMap({ points, focus }: { points: MapPoint[]; focus?: 
       map.fitBounds(L.latLngBounds(visible.map(({ p }) => [p.lat, p.lng] as [number, number])), { padding: [48, 48], maxZoom: 14 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, visible.map((v) => v.p.id).join("|")]);
+  }, [ready, lang, visible.map((v) => v.p.id).join("|")]);
 
   /* --- posisi pengguna --- */
   React.useEffect(() => {
@@ -170,7 +173,7 @@ export function InteractiveMap({ points, focus }: { points: MapPoint[]; focus?: 
     if (!ready || !L || !map || !layer) return;
     layer.clearLayers();
     if (!userPos) return;
-    L.circleMarker([userPos.lat, userPos.lng], { radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 }).bindTooltip("Lokasi Anda").addTo(layer);
+    L.circleMarker([userPos.lat, userPos.lng], { radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 }).bindTooltip(t("Lokasi Anda")).addTo(layer);
     if (radius > 0) L.circle([userPos.lat, userPos.lng], { radius: radius * 1000, color: "#2563eb", weight: 1, fillOpacity: 0.05 }).addTo(layer);
     const near = visible.slice(0, 5).map(({ p }) => [p.lat, p.lng] as [number, number]);
     map.fitBounds(L.latLngBounds([[userPos.lat, userPos.lng], ...near]), { padding: [48, 48], maxZoom: 14 });
@@ -233,34 +236,34 @@ export function InteractiveMap({ points, focus }: { points: MapPoint[]; focus?: 
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Cari nama, kecamatan, kategori..."
-              aria-label="Cari di peta"
+              placeholder={t("Cari nama, kecamatan, kategori...")}
+              aria-label={t("Cari di peta")}
               className="w-full pl-9 pr-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs focus:outline-none focus:border-primary-500"
             />
           </div>
 
           <fieldset className="flex gap-4 text-xs">
-            <legend className="sr-only">Tampilkan jenis lokasi</legend>
+            <legend className="sr-only">{t("Tampilkan jenis lokasi")}</legend>
             {(["destinasi", "akomodasi", "kuliner"] as const).map((k) => (
               <label key={k} className="flex items-center gap-1.5 cursor-pointer">
                 <input type="checkbox" checked={showKinds[k]} onChange={(e) => setShowKinds({ ...showKinds, [k]: e.target.checked })} />
                 <span className={`w-2.5 h-2.5 rounded-full ${k === "destinasi" ? "bg-primary-800" : k === "akomodasi" ? "bg-secondary-500" : "bg-orange-700"}`} />
-                {KIND_LABEL[k]}
+                {t(KIND_LABEL[k])}
               </label>
             ))}
           </fieldset>
 
           <div className="grid grid-cols-2 gap-2">
-            <select value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Kategori" className={sel}>
-              <option value="semua">Semua kategori</option>
+            <select value={group} onChange={(e) => setGroup(e.target.value)} aria-label={t("Kategori")} className={sel}>
+              <option value="semua">{t("Semua kategori")}</option>
               {groups.map(([v, l]) => (
                 <option key={v} value={v}>
                   {l}
                 </option>
               ))}
             </select>
-            <select value={district} onChange={(e) => setDistrict(e.target.value)} aria-label="Kecamatan" className={sel}>
-              <option value="semua">Semua kecamatan</option>
+            <select value={district} onChange={(e) => setDistrict(e.target.value)} aria-label={t("Kecamatan")} className={sel}>
+              <option value="semua">{t("Semua kecamatan")}</option>
               {districts.map((d) => (
                 <option key={d} value={d}>
                   {d}
@@ -277,43 +280,43 @@ export function InteractiveMap({ points, focus }: { points: MapPoint[]; focus?: 
               className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-primary-800 text-white text-xs font-semibold hover:bg-primary-900 disabled:opacity-60 cursor-pointer"
             >
               {geo === "loading" ? <Loader2 className="w-4 h-4 animate-spin" /> : <LocateFixed className="w-4 h-4" />}
-              {userPos ? "Perbarui lokasi saya" : "Dekat saya"}
+              {userPos ? t("Perbarui lokasi saya") : t("Dekat saya")}
             </button>
             {userPos && (
-              <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} aria-label="Radius" className={sel}>
-                <option value={0}>Semua jarak</option>
+              <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} aria-label={t("Radius")} className={sel}>
+                <option value={0}>{t("Semua jarak")}</option>
                 {[5, 10, 25, 50].map((r) => (
                   <option key={r} value={r}>
-                    Dalam {r} km
+                    {t("Dalam {r} km", { r })}
                   </option>
                 ))}
               </select>
             )}
             {geo === "denied" && (
               <p role="alert" className="flex items-start gap-1.5 text-[11px] text-amber-700">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> Izin lokasi ditolak. Aktifkan izin lokasi di browser untuk memakai fitur ini.
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {t("Izin lokasi ditolak. Aktifkan izin lokasi di browser untuk memakai fitur ini.")}
               </p>
             )}
             {geo === "unavailable" && (
               <p role="alert" className="flex items-start gap-1.5 text-[11px] text-amber-700">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> Lokasi tidak tersedia (butuh koneksi aman HTTPS dan GPS/jaringan aktif).
+                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {t("Lokasi tidak tersedia (butuh koneksi aman HTTPS dan GPS/jaringan aktif).")}
               </p>
             )}
-            <p className="text-[10px] text-stone-400">Lokasimu hanya diproses di browser ini dan tidak dikirim ke server.</p>
+            <p className="text-[10px] text-stone-400">{t("Lokasimu hanya diproses di browser ini dan tidak dikirim ke server.")}</p>
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-stone-500">
             <span aria-live="polite">
-              {visible.length} dari {points.length} lokasi
+              {t("{n} dari {total} lokasi", { n: visible.length, total: points.length })}
             </span>
             <button type="button" onClick={reset} className="inline-flex items-center gap-1 font-semibold text-primary-800 hover:underline cursor-pointer">
-              <RotateCcw className="w-3 h-3" /> Atur ulang
+              <RotateCcw className="w-3 h-3" /> {t("Atur ulang")}
             </button>
           </div>
         </div>
 
-        <ul className="bg-white rounded-2xl border border-stone-200 shadow-sm divide-y divide-stone-100 max-h-[46vh] lg:max-h-[calc(100vh-30rem)] overflow-y-auto" aria-label="Daftar lokasi">
-          {visible.length === 0 && <li className="p-6 text-center text-xs text-stone-400">Tidak ada lokasi yang cocok.</li>}
+        <ul className="bg-white rounded-2xl border border-stone-200 shadow-sm divide-y divide-stone-100 max-h-[46vh] lg:max-h-[calc(100vh-30rem)] overflow-y-auto" aria-label={t("Daftar lokasi")}>
+          {visible.length === 0 && <li className="p-6 text-center text-xs text-stone-400">{t("Tidak ada lokasi yang cocok.")}</li>}
           {visible.map(({ p, km }) => (
             <li key={p.id} className={`flex items-center gap-3 p-3 ${selected === p.id ? "bg-primary-50" : ""}`}>
               <button type="button" onClick={() => pick(p.id, p)} className="flex flex-1 items-center gap-3 text-left min-w-0 cursor-pointer">
@@ -327,13 +330,13 @@ export function InteractiveMap({ points, focus }: { points: MapPoint[]; focus?: 
                 <span className="min-w-0">
                   <span className="block text-xs font-semibold text-stone-900 truncate">{p.name}</span>
                   <span className="block text-[11px] text-stone-500 truncate">
-                    {p.groupLabel} • Kec. {p.district}
+                    {t(p.groupLabel)} • {t("Kec. {name}", { name: p.district })}
                   </span>
                   <span className="flex items-center gap-2 text-[11px]">
                     <span className={`px-1.5 rounded text-[10px] font-bold ${p.kind === "destinasi" ? "bg-primary-100 text-primary-800" : p.kind === "akomodasi" ? "bg-secondary-100 text-secondary-800" : "bg-orange-100 text-orange-800"}`}>
-                      {KIND_LABEL[p.kind]}
+                      {t(KIND_LABEL[p.kind])}
                     </span>
-                    {km !== null && <span className="font-semibold text-blue-700">{formatKm(km)}</span>}
+                    {km !== null && <span className="font-semibold text-blue-700">{lang === "en" ? formatKm(km).replace(",", ".") : formatKm(km)}</span>}
                   </span>
                 </span>
               </button>
@@ -344,15 +347,15 @@ export function InteractiveMap({ points, focus }: { points: MapPoint[]; focus?: 
       </aside>
 
       <div className="order-1 lg:order-2 relative rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-stone-100 min-h-[420px] h-[58vh] lg:h-[calc(100vh-13rem)]">
-        <div ref={containerRef} role="application" aria-label="Peta interaktif destinasi dan akomodasi Purbalingga" className="absolute inset-0 z-0" />
+        <div ref={containerRef} role="application" aria-label={t("Peta interaktif destinasi dan akomodasi Purbalingga")} className="absolute inset-0 z-0" />
         {!ready && (
           <div className="absolute inset-0 flex items-center justify-center text-xs text-stone-500 gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" /> Memuat peta...
+            <Loader2 className="w-4 h-4 animate-spin" /> {t("Memuat peta...")}
           </div>
         )}
         <noscript>
           <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-stone-600">
-            Peta membutuhkan JavaScript. Daftar lokasi tersedia di halaman Destinasi dan Akomodasi.
+            {t("Peta membutuhkan JavaScript. Daftar lokasi tersedia di halaman Destinasi dan Akomodasi.")}
           </p>
         </noscript>
       </div>

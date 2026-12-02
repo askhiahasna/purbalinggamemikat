@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import { useT } from "@/components/public/language-provider";
 import { WISHLIST_EVENT, parseWishlist, readRaw, toggleSlug, writeList } from "@/lib/wishlist";
 
 function subscribe(cb: () => void) {
@@ -25,13 +26,14 @@ export function useWishlist() {
 
 export function WishlistButton({ slug, name, className = "" }: { slug: string; name: string; className?: string }) {
   const { has, toggle } = useWishlist();
+  const { t } = useT();
   const saved = has(slug);
   return (
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={saved ? `Hapus ${name} dari destinasi tersimpan` : `Simpan ${name}`}
-      title={saved ? "Hapus dari tersimpan" : "Simpan destinasi"}
+      aria-label={saved ? t("Hapus {name} dari destinasi tersimpan", { name }) : t("Simpan {name}", { name })}
+      title={saved ? t("Hapus dari tersimpan") : t("Simpan destinasi")}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -47,10 +49,11 @@ export function WishlistButton({ slug, name, className = "" }: { slug: string; n
 /** Tautan ke /tersimpan dengan lencana jumlah. */
 export function WishlistNavLink() {
   const { list } = useWishlist();
+  const { t } = useT();
   return (
     <Link
       href="/tersimpan"
-      aria-label={`Destinasi tersimpan (${list.length})`}
+      aria-label={t("Destinasi tersimpan ({n})", { n: list.length })}
       className="relative p-2 rounded-lg text-stone-300 hover:text-white hover:bg-primary-900/60 transition-colors"
     >
       <Heart className="w-5 h-5" />

@@ -3,6 +3,7 @@ import { Compass } from "lucide-react";
 import { getPublishedDestinations } from "@/server/queries/destinations";
 import { getPublishedAccommodations } from "@/server/queries/accommodation";
 import { getPublishedCulinary } from "@/server/queries/content";
+import { getT } from "@/lib/i18n/server";
 import { InteractiveMap, type MapPoint } from "@/components/public/interactive-map";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd } from "@/lib/structured-data";
@@ -26,6 +27,7 @@ interface Props {
 
 export default async function PetaPage({ searchParams }: Props) {
   const sp = await searchParams;
+  const { t } = await getT();
   const [destinations, accommodations, culinary] = await Promise.all([getPublishedDestinations(), getPublishedAccommodations(), getPublishedCulinary()]);
 
   const points: MapPoint[] = [
@@ -43,7 +45,7 @@ export default async function PetaPage({ searchParams }: Props) {
         lng: d.longitude,
         image: d.coverUrl,
         blurb: truncate(d.summary, 120),
-        price: d.ticketWeekday > 0 ? `Tiket ${formatRupiah(d.ticketWeekday)}` : "Gratis / sesuai ketentuan",
+        price: d.ticketWeekday > 0 ? t("Tiket {price}", { price: t(formatRupiah(d.ticketWeekday)) }) : t("Gratis / sesuai ketentuan"),
         href: `/destinasi/${d.slug}`,
       })),
     ...accommodations
@@ -60,7 +62,7 @@ export default async function PetaPage({ searchParams }: Props) {
         lng: a.longitude as number,
         image: a.imageUrl,
         blurb: truncate(a.description, 120),
-        price: priceRangeLabel(a.priceFrom, a.priceTo) ? `${priceRangeLabel(a.priceFrom, a.priceTo)} / malam` : null,
+        price: priceRangeLabel(a.priceFrom, a.priceTo) ? `${priceRangeLabel(a.priceFrom, a.priceTo)} ${t("/ malam")}` : null,
         href: "/akomodasi",
       })),
     ...culinary
@@ -97,12 +99,12 @@ export default async function PetaPage({ searchParams }: Props) {
         <div className="absolute inset-0 bg-gradient-to-br from-primary-950 via-primary-900 to-teal-950/80 opacity-95" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-2" data-reveal="fade">
           <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-secondary-400 font-bold">
-            <Compass className="w-4 h-4" /> Jelajah dengan Peta
+            <Compass className="w-4 h-4" /> {t("Jelajah dengan Peta")}
           </div>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold">Peta Wisata, Penginapan & Kuliner</h1>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-bold">{t("Peta Wisata, Penginapan & Kuliner")}</h1>
           <p className="text-sm text-stone-200 max-w-2xl">
-            {points.length} lokasi di peta. Gunakan <strong>Dekat saya</strong> untuk mengurutkan berdasarkan jarak dari posisimu.
-            {missing > 0 && <span className="text-stone-400"> ({missing} lokasi belum memiliki koordinat.)</span>}
+            {t("{n} lokasi di peta.", { n: points.length })} {t("Gunakan")} <strong>{t("Dekat saya")}</strong> {t("untuk mengurutkan berdasarkan jarak dari posisimu.")}
+            {missing > 0 && <span className="text-stone-400"> ({t("{n} lokasi belum memiliki koordinat.", { n: missing })})</span>}
           </p>
         </div>
       </section>
@@ -110,7 +112,7 @@ export default async function PetaPage({ searchParams }: Props) {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         {points.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-stone-300 p-12 text-center text-sm text-stone-500">
-            Belum ada lokasi dengan koordinat. Tambahkan latitude/longitude pada destinasi atau akomodasi di CMS.
+            {t("Belum ada lokasi dengan koordinat. Tambahkan latitude/longitude pada destinasi atau akomodasi di CMS.")}
           </div>
         ) : (
           <InteractiveMap points={points} focus={focus} />

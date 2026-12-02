@@ -409,6 +409,24 @@ export async function approveReviewAction(id: string): Promise<ActionResult> {
   }
 }
 
+/** Skema edit ulasan oleh admin (tanpa destinationId: ulasan tidak dipindahkan antar destinasi). */
+const reviewEditSchema = reviewSchema.omit({ destinationId: true });
+
+export async function updateReviewAction(id: string, input: unknown): Promise<ActionResult> {
+  const auth = await authorize(CONTENT_ROLES);
+  if (!auth.ok) return { success: false, error: auth.error };
+  if (typeof id !== "string" || !id) return { success: false, error: "Ulasan tidak valid." };
+  const p = reviewEditSchema.safeParse(input);
+  if (!p.success) return { success: false, error: firstIssue(p.error) };
+  try {
+    await prisma.review.update({ where: { id }, data: { authorName: p.data.authorName, rating: p.data.rating, comment: p.data.comment } });
+    revalidateReviews();
+    return { success: true };
+  } catch (e) {
+    return fail(e, "Gagal memperbarui ulasan.");
+  }
+}
+
 export async function deleteReviewAction(id: string): Promise<ActionResult> {
   const auth = await authorize(CONTENT_ROLES);
   if (!auth.ok) return { success: false, error: auth.error };

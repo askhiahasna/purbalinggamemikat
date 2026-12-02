@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Search, MapPin, ArrowRight } from "lucide-react";
 import { CoverImage } from "@/components/ui/cover-image";
 import type { PublicCulinary } from "@/server/queries/content";
+import { useT } from "@/components/public/language-provider";
 
 export type CulinaryItem = PublicCulinary;
 
@@ -18,6 +19,7 @@ export function CulinaryCatalog({
   categories: { id: string; label: string }[];
   initialCategory?: string;
 }) {
+  const { t } = useT();
   const resolved = categories.some((c) => c.id === initialCategory) ? initialCategory : "semua";
   const [category, setCategory] = React.useState(resolved);
   const [seen, setSeen] = React.useState(resolved);
@@ -46,10 +48,10 @@ export function CulinaryCatalog({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="space-y-2 text-center">
           <h2 id="katalog-judul" className="font-display font-semibold text-3xl sm:text-5xl text-primary-800">
-            Semua Kuliner
+            {t("Semua Kuliner")}
           </h2>
           <p className="text-sm text-stone-600 font-body" aria-live="polite">
-            Menampilkan {filtered.length} dari {items.length} kuliner khas Purbalingga
+            {t("Menampilkan {n} dari {total} kuliner khas Purbalingga", { n: filtered.length, total: items.length })}
           </p>
         </div>
 
@@ -59,15 +61,15 @@ export function CulinaryCatalog({
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari kuliner (mendoan, soto, kecamatan...)"
-            aria-label="Cari kuliner"
+            placeholder={t("Cari kuliner (mendoan, soto, kecamatan...)")}
+            aria-label={t("Cari kuliner")}
             className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white border border-stone-300 text-sm text-stone-900 placeholder-stone-500 focus:outline-none focus:border-primary-800 shadow-sm"
           />
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Filter kategori">
+        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={t("Filter kategori")}>
           <button type="button" aria-pressed={category === "semua"} onClick={() => setCategory("semua")} className={chip(category === "semua")}>
-            Semua
+            {t("Semua")}
           </button>
           {categories.map((c) => (
             <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => setCategory(c.id)} className={chip(category === c.id)}>
@@ -78,7 +80,7 @@ export function CulinaryCatalog({
 
         {filtered.length === 0 ? (
           <div className="text-center py-14 text-sm text-stone-500 bg-white rounded-3xl border border-dashed border-stone-300">
-            Tidak ada kuliner yang cocok. Coba kata kunci atau kategori lain.
+            {t("Tidak ada kuliner yang cocok. Coba kata kunci atau kategori lain.")}
           </div>
         ) : (
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -90,19 +92,19 @@ export function CulinaryCatalog({
                 >
                   <div className="relative isolate h-44 bg-gradient-to-br from-amber-900/80 via-primary-900 to-primary-950 overflow-hidden">
                     <CoverImage src={item.imageUrl} alt={item.name} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 100vw" />
-                    <span className="absolute top-3 left-3 rounded bg-black/55 px-2 py-0.5 text-[10px] font-bold uppercase text-secondary-200 backdrop-blur-xs">{item.categoryLabel}</span>
-                    {item.isHalal && <span className="absolute bottom-3 right-3 rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-semibold text-white">Halal</span>}
+                    <span className="absolute top-3 left-3 rounded bg-black/55 px-2 py-0.5 text-[10px] font-bold uppercase text-secondary-200 backdrop-blur-xs">{t(item.categoryLabel)}</span>
+                    {item.isHalal && <span className="absolute bottom-3 right-3 rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-semibold text-white">{t("Halal")}</span>}
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-4">
                     <p className="flex items-center gap-1.5 text-xs text-stone-500">
-                      <MapPin className="w-3.5 h-3.5 text-secondary-600" /> Kec. {item.district}
+                      <MapPin className="w-3.5 h-3.5 text-secondary-600" /> {t("Kec. {name}", { name: item.district })}
                     </p>
                     <h3 className="font-display font-medium text-xl leading-tight text-stone-900 group-hover:text-primary-800">{item.name}</h3>
                     <p className="line-clamp-2 text-xs leading-relaxed text-stone-600">{item.desc}</p>
                     <div className="mt-auto flex items-center justify-between border-t border-stone-100 pt-3 text-xs">
                       <span className="font-bold text-primary-800">{item.priceRange}</span>
                       <span className="inline-flex items-center gap-1 font-semibold text-primary-800">
-                        Buka <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
+                        {t("Buka")} <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" />
                       </span>
                     </div>
                   </div>

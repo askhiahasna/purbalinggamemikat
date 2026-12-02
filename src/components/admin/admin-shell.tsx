@@ -9,13 +9,13 @@ import type { SessionUser } from "@/server/auth/dal";
 /** Kerangka panel admin: sidebar (drawer di ponsel) + topbar + konten. */
 export function AdminShell({
   user,
-  badges,
+  badges = {},
   siteName,
   logoUrl,
   children,
 }: {
   user: SessionUser;
-  badges: Record<string, number>;
+  badges?: Record<string, number>;
   siteName: string;
   logoUrl?: string;
   children: React.ReactNode;

@@ -26,7 +26,6 @@ export const ROUTE_ROLES: Record<string, AppRole[]> = {
   "/admin/umkm": CONTENT_ROLES,
   "/admin/berita": CONTENT_ROLES,
   "/admin/moderasi": CONTENT_ROLES,
-  "/admin/layanan": CONTENT_ROLES,
   "/admin/akomodasi": CONTENT_ROLES,
   "/admin/data": CONTENT_ROLES,
   "/admin/pengaturan": ADMIN_ONLY,

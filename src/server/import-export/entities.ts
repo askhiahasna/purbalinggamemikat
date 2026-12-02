@@ -20,7 +20,7 @@ import {
 } from "@/server/actions/content-actions";
 import { createAccommodationAction, updateAccommodationAction } from "@/server/actions/accommodation-actions";
 
-export type EntityKey = "destinasi" | "kuliner" | "umkm" | "event" | "akomodasi" | "layanan";
+export type EntityKey = "destinasi" | "kuliner" | "umkm" | "event" | "akomodasi";
 export type Cell = string | number | boolean | null;
 export type Row = Record<string, string>;
 
@@ -309,21 +309,5 @@ const akomodasi: EntityIO = {
   },
 };
 
-/* ------------------- Layanan publik (hanya ekspor) ------------------ */
-
-const layanan: EntityIO = {
-  key: "layanan",
-  label: "Layanan Publik (pesan masuk)",
-  columns: ["tanggal", "jenis", "status", "nama", "email", "whatsapp", "subjek", "pesan", "rating", "catatan", "ditangani_oleh"].map((key) => ({ key })),
-  example: {},
-  async exportRows() {
-    const rows = await prisma.publicSubmission.findMany({ orderBy: { createdAt: "desc" }, take: 5000, include: { handledBy: { select: { name: true } } } });
-    return rows.map((r) => ({
-      tanggal: wib(r.createdAt), jenis: r.type, status: r.status, nama: r.senderName, email: r.senderEmail, whatsapp: r.senderPhone ?? "",
-      subjek: r.subject, pesan: r.message, rating: r.rating, catatan: r.notes ?? "", ditangani_oleh: r.handledBy?.name ?? "",
-    }));
-  },
-};
-
-export const ENTITIES: Record<EntityKey, EntityIO> = { destinasi, kuliner, umkm, event, akomodasi, layanan };
+export const ENTITIES: Record<EntityKey, EntityIO> = { destinasi, kuliner, umkm, event, akomodasi };
 export const isEntityKey = (k: string): k is EntityKey => k in ENTITIES;

@@ -3,8 +3,6 @@ import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { getSiteSettings } from "@/server/queries/settings";
 import { getSession } from "@/server/auth/dal";
-import { countPendingSubmissions } from "@/server/queries/submissions";
-import { CONTENT_ROLES } from "@/lib/auth/permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -22,14 +20,10 @@ export default async function AdminLayout({
   const user = await getSession();
   if (!user) redirect("/admin/login");
 
-  const badges: Record<string, number> = CONTENT_ROLES.includes(user.role)
-    ? { "/admin/layanan": await countPendingSubmissions() }
-    : {};
-
   const settings = await getSiteSettings();
 
   return (
-    <AdminShell user={user} badges={badges} siteName={settings.siteName || "Purbalingga Memikat"} logoUrl={settings.logoUrl || undefined}>
+    <AdminShell user={user} siteName={settings.siteName || "Purbalingga Memikat"} logoUrl={settings.logoUrl || undefined}>
       {children}
     </AdminShell>
   );

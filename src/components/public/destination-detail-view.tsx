@@ -28,6 +28,7 @@ import { ShareButton } from "@/components/public/share-button";
 import { Breadcrumbs } from "@/components/public/breadcrumbs";
 import { MapPreview } from "@/components/public/section/map-preview";
 import { hasCoords } from "@/lib/geo";
+import { useT } from "@/components/public/language-provider";
 import Image from "next/image";
 
 export function DestinationDetailView({
@@ -37,6 +38,7 @@ export function DestinationDetailView({
   destination: DestinationDetail;
   nearby: DestinationDetail[];
 }) {
+  const { t, date } = useT();
   const [activeTab, setActiveTab] = React.useState<"info" | "fasilitas" | "ulasan">("info");
 
   // Review Form States
@@ -80,11 +82,11 @@ export function DestinationDetailView({
       {/* 1. TOP BREADCRUMB */}
       <div className="bg-stone-100 border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between text-xs text-stone-600">
-          <Breadcrumbs items={[{ label: "Beranda", href: "/" }, { label: "Destinasi", href: "/destinasi" }, { label: destination.name }]} className="text-stone-600" />
+          <Breadcrumbs ariaLabel={t("Jejak halaman")} items={[{ label: t("Beranda"), href: "/" }, { label: t("Destinasi"), href: "/destinasi" }, { label: destination.name }]} className="text-stone-600" />
 
           <Link href="/destinasi" className="hidden sm:inline-flex items-center gap-1 text-primary-700 hover:underline">
             <ArrowLeft className="w-3.5 h-3.5" />
-            Kembali ke Katalog
+            {t("Kembali ke Katalog")}
           </Link>
         </div>
       </div>
@@ -95,11 +97,11 @@ export function DestinationDetailView({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Badge variant="secondary" className="px-3 py-1 text-xs font-bold">
-                {destination.categoryLabel}
+                {t(destination.categoryLabel)}
               </Badge>
               <span className="text-xs text-stone-500 flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-secondary-500" />
-                Kecamatan {destination.district}
+                {t("Kecamatan {name}", { name: destination.district })}
               </span>
             </div>
 
@@ -117,12 +119,12 @@ export function DestinationDetailView({
             <div className="flex items-center gap-1 text-amber-500 font-bold">
               <Star className="w-4 h-4 fill-amber-400" />
               <span>{destination.rating}</span>
-              <span className="text-stone-400 font-normal">({destination.reviewCount} ulasan)</span>
+              <span className="text-stone-400 font-normal">({t("{n} ulasan", { n: destination.reviewCount })})</span>
             </div>
             <span>•</span>
             <div className="flex items-center gap-1 text-emerald-700 font-medium">
               <Clock className="w-3.5 h-3.5" />
-              <span>Buka Hari Ini: {destination.openingHours}</span>
+              <span>{t("Buka Hari Ini: {hours}", { hours: destination.openingHours })}</span>
             </div>
           </div>
         </div>
@@ -156,12 +158,12 @@ export function DestinationDetailView({
         )}
 
         {/* Info cepat: hal yang paling dicari pengunjung, terlihat tanpa menggulir */}
-        <dl className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Info cepat">
+        <dl className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label={t("Info cepat")}>
           {[
-            { icon: Ticket, label: "Tiket mulai", value: formatRupiah(Math.min(destination.ticketWeekday ?? 0, destination.ticketWeekend ?? destination.ticketWeekday ?? 0)) },
-            { icon: Clock, label: "Jam buka", value: destination.openingHours || "-" },
-            { icon: Star, label: "Rating", value: destination.reviewCount > 0 ? `${destination.rating} (${destination.reviewCount})` : "Belum ada ulasan" },
-            { icon: MapPin, label: "Kecamatan", value: destination.district },
+            { icon: Ticket, label: t("Tiket mulai"), value: t(formatRupiah(Math.min(destination.ticketWeekday ?? 0, destination.ticketWeekend ?? destination.ticketWeekday ?? 0))) },
+            { icon: Clock, label: t("Jam buka"), value: destination.openingHours || "-" },
+            { icon: Star, label: t("Rating"), value: destination.reviewCount > 0 ? `${destination.rating} (${destination.reviewCount})` : t("Belum ada ulasan") },
+            { icon: MapPin, label: t("Kecamatan"), value: destination.district },
           ].map(({ icon: Icon, label, value }) => (
             <div key={label} className="rounded-2xl border border-stone-200 bg-white p-4 flex items-start gap-3 shadow-xs">
               <span className="w-9 h-9 rounded-xl bg-primary-50 text-primary-800 flex items-center justify-center shrink-0">
@@ -182,11 +184,11 @@ export function DestinationDetailView({
           {/* Left Column (8 cols): Tabs, Description, Facilities, Reviews */}
           <div className="lg:col-span-8 space-y-8" data-reveal>
             {/* Tab Selector */}
-            <div role="tablist" aria-label="Bagian informasi" className="sticky top-20 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 bg-paper/95 backdrop-blur-sm flex border-b border-stone-200 gap-6 overflow-x-auto whitespace-nowrap">
+            <div role="tablist" aria-label={t("Bagian informasi")} className="sticky top-20 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 bg-paper/95 backdrop-blur-sm flex border-b border-stone-200 gap-6 overflow-x-auto whitespace-nowrap">
               {[
-                { id: "info", label: "Informasi & Deskripsi" },
-                { id: "fasilitas", label: "Fasilitas & Akses" },
-                { id: "ulasan", label: `Ulasan (${destination.reviews.length})` },
+                { id: "info", label: t("Informasi & Deskripsi") },
+                { id: "fasilitas", label: t("Fasilitas & Akses") },
+                { id: "ulasan", label: t("Ulasan ({n})", { n: destination.reviews.length }) },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -222,7 +224,7 @@ export function DestinationDetailView({
                   <Calendar className="w-5 h-5 text-primary-700 shrink-0 mt-0.5" />
                   <div className="text-xs sm:text-sm">
                     <p className="font-heading font-bold text-primary-900">
-                      Rekomendasi Waktu Kunjungan:
+                      {t("Rekomendasi Waktu Kunjungan:")}
                     </p>
                     <p className="text-primary-800 mt-0.5">{destination.bestVisitingTime}</p>
                   </div>
@@ -231,7 +233,7 @@ export function DestinationDetailView({
                 {/* Accessibility */}
                 <div className="bg-white rounded-2xl border border-stone-200 p-5 space-y-2">
                   <h3 className="font-heading font-semibold text-sm text-stone-900">
-                    Aksesibilitas & Rute Transportasi
+                    {t("Aksesibilitas & Rute Transportasi")}
                   </h3>
                   <p className="text-xs text-stone-600 leading-relaxed font-body">
                     {destination.accessibility}
@@ -244,10 +246,10 @@ export function DestinationDetailView({
             {activeTab === "fasilitas" && (
               <div className="space-y-6">
                 <h3 className="font-editorial text-2xl font-bold text-stone-900">
-                  Fasilitas Wisata
+                  {t("Fasilitas Wisata")}
                 </h3>
                 {destination.facilities.length === 0 && (
-                  <p className="text-sm text-stone-500 rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center">Informasi fasilitas belum tersedia.</p>
+                  <p className="text-sm text-stone-500 rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center">{t("Informasi fasilitas belum tersedia.")}</p>
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {destination.facilities.map((fac, idx) => (
@@ -269,11 +271,11 @@ export function DestinationDetailView({
                 {/* List of Reviews */}
                 <div className="space-y-4">
                   <h3 className="font-editorial text-2xl font-bold text-stone-900">
-                    Ulasan Pengunjung Terverifikasi
+                    {t("Ulasan Pengunjung Terverifikasi")}
                   </h3>
 
                   {destination.reviews.length === 0 && (
-                    <p className="text-sm text-stone-500 rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center">Belum ada ulasan. Jadilah yang pertama membagikan pengalamanmu!</p>
+                    <p className="text-sm text-stone-500 rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-center">{t("Belum ada ulasan. Jadilah yang pertama membagikan pengalamanmu!")}</p>
                   )}
                   {destination.reviews.map((rev) => (
                     <div
@@ -283,7 +285,7 @@ export function DestinationDetailView({
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-heading font-bold text-sm text-stone-900">{rev.author}</p>
-                          <p className="text-[11px] text-stone-400">{rev.date}</p>
+                          <p className="text-[11px] text-stone-400">{date(rev.date)}</p>
                         </div>
                         <div className="flex items-center text-amber-400">
                           {Array.from({ length: rev.rating }).map((_, i) => (
@@ -303,7 +305,7 @@ export function DestinationDetailView({
                   <div className="flex items-center gap-2">
                     <MessageSquare className="w-5 h-5 text-secondary-500" />
                     <h4 className="font-heading font-bold text-base text-stone-900">
-                      Tulis Ulasan Anda
+                      {t("Tulis Ulasan Anda")}
                     </h4>
                   </div>
 
@@ -311,8 +313,8 @@ export function DestinationDetailView({
                     <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                       <div>
-                        <p className="font-bold">Terima kasih atas ulasan Anda!</p>
-                        <p>Ulasan Anda telah tersimpan dan akan dimoderasi oleh admin CMS sebelum ditampilkan ke publik.</p>
+                        <p className="font-bold">{t("Terima kasih atas ulasan Anda!")}</p>
+                        <p>{t("Ulasan Anda telah tersimpan dan akan dimoderasi oleh admin CMS sebelum ditampilkan ke publik.")}</p>
                       </div>
                     </div>
                   ) : (
@@ -322,7 +324,7 @@ export function DestinationDetailView({
                       )}
                       <div>
                         <label htmlFor="input-reviewer-name" className="block text-xs font-semibold text-stone-700 mb-1">
-                          Nama Anda
+                          {t("Nama Anda")}
                         </label>
                         <input
                           id="input-reviewer-name"
@@ -330,14 +332,14 @@ export function DestinationDetailView({
                           required
                           value={reviewerName}
                           onChange={(e) => setReviewerName(e.target.value)}
-                          placeholder="Masukkan nama lengkap..."
+                          placeholder={t("Masukkan nama lengkap...")}
                           className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs text-stone-900 focus:outline-none focus:border-primary-500"
                         />
                       </div>
 
                       <div>
                         <label htmlFor="select-reviewer-rating" className="block text-xs font-semibold text-stone-700 mb-1">
-                          Rating Pengalaman
+                          {t("Rating Pengalaman")}
                         </label>
                         <select
                           id="select-reviewer-rating"
@@ -345,17 +347,17 @@ export function DestinationDetailView({
                           onChange={(e) => setReviewerRating(Number(e.target.value))}
                           className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs text-stone-900 focus:outline-none focus:border-primary-500"
                         >
-                          <option value={5}>⭐⭐⭐⭐⭐ (5 - Luar Biasa)</option>
-                          <option value={4}>⭐⭐⭐⭐ (4 - Sangat Bagus)</option>
-                          <option value={3}>⭐⭐⭐ (3 - Cukup Baik)</option>
-                          <option value={2}>⭐⭐ (2 - Kurang)</option>
-                          <option value={1}>⭐ (1 - Sangat Kurang)</option>
+                          <option value={5}>⭐⭐⭐⭐⭐ ({t("5 - Luar Biasa")})</option>
+                          <option value={4}>⭐⭐⭐⭐ ({t("4 - Sangat Bagus")})</option>
+                          <option value={3}>⭐⭐⭐ ({t("3 - Cukup Baik")})</option>
+                          <option value={2}>⭐⭐ ({t("2 - Kurang")})</option>
+                          <option value={1}>⭐ ({t("1 - Sangat Kurang")})</option>
                         </select>
                       </div>
 
                       <div>
                         <label htmlFor="textarea-reviewer-comment" className="block text-xs font-semibold text-stone-700 mb-1">
-                          Ulasan Pengalaman
+                          {t("Ulasan Pengalaman")}
                         </label>
                         <textarea
                           id="textarea-reviewer-comment"
@@ -363,7 +365,7 @@ export function DestinationDetailView({
                           required
                           value={reviewerComment}
                           onChange={(e) => setReviewerComment(e.target.value)}
-                          placeholder="Ceritakan pengalaman Anda berkunjung ke sini..."
+                          placeholder={t("Ceritakan pengalaman Anda berkunjung ke sini...")}
                           className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-lg text-xs text-stone-900 focus:outline-none focus:border-primary-500"
                         />
                       </div>
@@ -371,11 +373,11 @@ export function DestinationDetailView({
                       <div className="flex items-center justify-between pt-1">
                         <span className="text-[11px] text-stone-400 flex items-center gap-1">
                           <ShieldAlert className="w-3.5 h-3.5" />
-                          Dimoderasi sebelum tayang
+                          {t("Dimoderasi sebelum tayang")}
                         </span>
                         <Button type="submit" size="sm" variant="secondary" disabled={reviewPending}>
                           <Send className="w-3.5 h-3.5 mr-1" />
-                          {reviewPending ? "Mengirim..." : "Kirim Ulasan"}
+                          {reviewPending ? t("Mengirim...") : t("Kirim Ulasan")}
                         </Button>
                       </div>
                     </form>
@@ -393,22 +395,22 @@ export function DestinationDetailView({
               <div className="flex items-center gap-2 pb-3 border-b border-stone-100">
                 <Ticket className="w-5 h-5 text-secondary-500" />
                 <h3 className="font-heading font-bold text-base text-stone-900">
-                  Informasi Tiket Masuk
+                  {t("Informasi Tiket Masuk")}
                 </h3>
               </div>
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between p-3 rounded-xl bg-stone-50 border border-stone-100">
-                  <span className="text-xs text-stone-600 font-medium">Hari Kerja (Weekday)</span>
+                  <span className="text-xs text-stone-600 font-medium">{t("Hari Kerja (Weekday)")}</span>
                   <span className="font-bold text-sm text-primary-900">
-                    {formatRupiah(destination.ticketWeekday)}
+                    {t(formatRupiah(destination.ticketWeekday))}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between p-3 rounded-xl bg-secondary-50/50 border border-secondary-200/60">
-                  <span className="text-xs text-stone-700 font-medium">Akhir Pekan (Weekend)</span>
+                  <span className="text-xs text-stone-700 font-medium">{t("Akhir Pekan (Weekend)")}</span>
                   <span className="font-bold text-sm text-secondary-700">
-                    {formatRupiah(destination.ticketWeekend)}
+                    {t(formatRupiah(destination.ticketWeekend))}
                   </span>
                 </div>
               </div>
@@ -416,11 +418,11 @@ export function DestinationDetailView({
               {/* Contact Manager */}
               <div className="pt-2 border-t border-stone-100 space-y-3 text-xs">
                 <div>
-                  <p className="font-semibold text-stone-800">Pengelola Resmi:</p>
+                  <p className="font-semibold text-stone-800">{t("Pengelola Resmi:")}</p>
                   <p className="text-stone-500">{destination.contactManager}</p>
                 </div>
                 <div>
-                  <p className="font-semibold text-stone-800">Kontak Reservasi / Info:</p>
+                  <p className="font-semibold text-stone-800">{t("Kontak Reservasi / Info:")}</p>
                   <p className="text-primary-700 font-bold flex items-center gap-1.5 mt-0.5">
                     <Phone className="w-3.5 h-3.5" />
                     {telHref ? (
@@ -433,7 +435,7 @@ export function DestinationDetailView({
                   </p>
                 </div>
                 <div>
-                  <p className="font-semibold text-stone-800">Alamat Lengkap:</p>
+                  <p className="font-semibold text-stone-800">{t("Alamat Lengkap:")}</p>
                   <p className="text-stone-500 leading-relaxed mt-0.5">{destination.address}</p>
                 </div>
               </div>
@@ -443,7 +445,7 @@ export function DestinationDetailView({
                   <MapPreview
                     points={[{ lat: destination.latitude, lng: destination.longitude, kind: "destinasi", name: destination.name }]}
                     href={`/peta?destinasi=${encodeURIComponent(destination.slug)}`}
-                    label={`Lihat ${destination.name} di peta`}
+                    label={t("Lihat {name} di peta", { name: destination.name })}
                   />
                   <a
                     href={directionsHref ?? "#"}
@@ -452,7 +454,7 @@ export function DestinationDetailView({
                     className="w-full py-2.5 px-4 rounded-xl bg-primary-800 hover:bg-primary-900 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                   >
                     <Navigation className="w-4 h-4 text-secondary-400" />
-                    <span>Petunjuk Arah (Google Maps)</span>
+                    <span>{t("Petunjuk Arah (Google Maps)")}</span>
                   </a>
                 </div>
               )}
@@ -466,12 +468,12 @@ export function DestinationDetailView({
         <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-3 flex gap-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
           {directionsHref && (
             <a href={directionsHref} target="_blank" rel="noopener noreferrer" className="flex-1 py-3 rounded-xl bg-primary-800 text-white text-sm font-semibold flex items-center justify-center gap-2">
-              <Navigation className="w-4 h-4 text-secondary-400" /> Petunjuk Arah
+              <Navigation className="w-4 h-4 text-secondary-400" /> {t("Petunjuk Arah")}
             </a>
           )}
           {telHref && (
             <a href={telHref} className="flex-1 py-3 rounded-xl border border-primary-800 text-primary-800 text-sm font-semibold flex items-center justify-center gap-2">
-              <Phone className="w-4 h-4" /> Hubungi
+              <Phone className="w-4 h-4" /> {t("Hubungi")}
             </a>
           )}
         </div>
@@ -483,17 +485,17 @@ export function DestinationDetailView({
           <div className="border-t border-stone-200 pt-8 flex items-center justify-between">
             <div>
               <h3 className="font-editorial text-2xl font-bold text-stone-900">
-                Destinasi Terkait di Sekitar
+                {t("Destinasi Terkait di Sekitar")}
               </h3>
               <p className="text-xs text-stone-500">
-                Objek wisata terdekat di kawasan {destination.district} dan sekitarnya.
+                {t("Objek wisata terdekat di kawasan {name} dan sekitarnya.", { name: destination.district })}
               </p>
             </div>
             <Link
               href="/destinasi"
               className="text-xs font-semibold text-primary-700 hover:underline flex items-center gap-1"
             >
-              Lihat Semua <ArrowRight className="w-3.5 h-3.5" />
+              {t("Lihat Semua")} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
@@ -506,7 +508,7 @@ export function DestinationDetailView({
               >
                 <div className="space-y-2">
                   <Badge variant="primary" className="text-[10px]">
-                    {item.categoryLabel}
+                    {t(item.categoryLabel)}
                   </Badge>
                   <h4 className="font-heading font-bold text-sm text-stone-900 group-hover:text-primary-800 transition-colors">
                     {item.name}
@@ -517,10 +519,10 @@ export function DestinationDetailView({
                 </div>
                 <div className="pt-3 border-t border-stone-100 flex items-center justify-between text-xs mt-3">
                   <span className="font-bold text-primary-800">
-                    {formatRupiah(item.ticketWeekday)}
+                    {t(formatRupiah(item.ticketWeekday))}
                   </span>
                   <span className="text-secondary-600 font-semibold group-hover:underline">
-                    Lihat &rarr;
+                    {t("Lihat")} &rarr;
                   </span>
                 </div>
               </Link>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Serif_Display, Federo, Montserrat, Oswald, Poppins } from "next/font/google";
 import "./globals.css";
+import { getLang } from "@/lib/i18n/server";
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/seo";
 
 // Web font di-host sendiri oleh Next (diunduh saat build) — tidak ada request ke Google saat runtime.
@@ -40,15 +41,18 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title: `${SITE_NAME} - ${SITE_TAGLINE}`, description: DEFAULT_DESCRIPTION },
   robots: { index: true, follow: true },
+  // Lambang Pemkab Purbalingga (public/favicon-pemkab.png) menggantikan favicon bawaan Next.js.
+  icons: { icon: [{ url: "/favicon-pemkab.png", type: "image/png" }], shortcut: "/favicon-pemkab.png", apple: "/favicon-pemkab.png" },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const lang = await getLang();
   return (
-    <html lang="id" className={`h-full antialiased ${federo.variable} ${poppins.variable} ${dmSerif.variable} ${montserrat.variable} ${oswald.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={`h-full antialiased ${federo.variable} ${poppins.variable} ${dmSerif.variable} ${montserrat.variable} ${oswald.variable}`} suppressHydrationWarning>
       <head>
         {/* Aktifkan mode animasi sebelum cat pertama (tanpa kilatan); dilewati bila pengguna memilih kurangi gerakan. */}
         <script

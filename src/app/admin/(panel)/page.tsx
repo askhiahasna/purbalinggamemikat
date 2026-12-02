@@ -6,7 +6,6 @@ import {
   ShoppingBag,
   Newspaper,
   MessageSquare,
-  Inbox,
   Settings,
   Users,
   ArrowRight,
@@ -25,13 +24,6 @@ import { requirePageRole } from "@/server/auth/dal";
 
 export const dynamic = "force-dynamic";
 
-const TYPE_LABEL: Record<string, string> = {
-  COMPLAINT: "Pengaduan",
-  CONTACT: "Kontak",
-  OPERATOR_REGISTRATION: "Pendaftaran",
-  SURVEY: "Survei",
-};
-
 interface QuickLink {
   href: string;
   title: string;
@@ -47,8 +39,7 @@ const QUICK_LINKS: QuickLink[] = [
   { href: "/admin/umkm", title: "UMKM & Produk", desc: "Pelaku usaha dan produk unggulan.", icon: ShoppingBag },
   { href: "/admin/akomodasi", title: "Akomodasi", desc: "Hotel, homestay, dan penginapan wisata.", icon: BedDouble },
   { href: "/admin/berita", title: "Berita & Warta", desc: "Tulis dan terbitkan berita.", icon: Newspaper },
-  { href: "/admin/moderasi", title: "Moderasi Ulasan", desc: "Setujui ulasan pengunjung.", icon: MessageSquare },
-  { href: "/admin/layanan", title: "Layanan Publik", desc: "Pengaduan, kontak, pendaftaran, survei.", icon: Inbox },
+  { href: "/admin/moderasi", title: "Ulasan Pengunjung", desc: "Setujui, ubah, atau hapus ulasan.", icon: MessageSquare },
   { href: "/admin/pengaturan", title: "Pengaturan Situs", desc: "Teks hero, marquee, logo, kontak.", icon: Settings },
   { href: "/admin/pengguna", title: "Pengguna & Peran", desc: "Akun dan hak akses admin.", icon: Users },
 ];
@@ -142,7 +133,6 @@ async function StaffView({ role }: { role: AppRole }) {
   const d = await getStaffDashboard({ includeUsers: role === "SUPER_ADMIN" });
 
   const attention = [
-    { n: d.pendingSubs, text: "pesan layanan publik belum ditangani", href: "/admin/layanan" },
     { n: d.pendingReviews, text: "ulasan menunggu moderasi", href: "/admin/moderasi" },
     { n: d.umkmDrafts, text: "UMKM masih berstatus draf", href: "/admin/umkm" },
     { n: d.articles.DRAFT, text: "berita masih draf", href: "/admin/berita" },
@@ -179,18 +169,6 @@ async function StaffView({ role }: { role: AppRole }) {
         <StatCard title="Akomodasi" value={d.accommodations.total} sub={sub(d.accommodations)} href="/admin/akomodasi" icon={BedDouble} />
         <StatCard title="Berita" value={d.articles.total} sub={sub(d.articles)} href="/admin/berita" icon={Newspaper} />
         <StatCard title="Ulasan Menunggu" value={d.pendingReviews} sub="antrean moderasi" href="/admin/moderasi" icon={MessageSquare} alert={d.pendingReviews > 0} />
-        <StatCard
-          title="Pesan Baru"
-          value={d.pendingSubs}
-          sub={
-            Object.entries(d.pendingByType)
-              .map(([t, n]) => `${n} ${TYPE_LABEL[t] ?? t}`)
-              .join(" • ") || "tidak ada antrean"
-          }
-          href="/admin/layanan"
-          icon={Inbox}
-          alert={d.pendingSubs > 0}
-        />
         {d.users && (
           <StatCard
             title="Pengguna Aktif"
@@ -203,36 +181,6 @@ async function StaffView({ role }: { role: AppRole }) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-stone-100 pb-4">
-            <h2 className="font-heading font-semibold text-base text-stone-900">Pesan Layanan Terbaru</h2>
-            <Link href="/admin/layanan" className="text-xs font-semibold text-primary-800 hover:underline">
-              Buka kotak masuk
-            </Link>
-          </CardHeader>
-          <CardContent className="p-6 space-y-3">
-            {d.recentSubs.length === 0 && <p className="text-xs text-stone-400">Belum ada pesan yang perlu ditangani.</p>}
-            {d.recentSubs.map((s) => (
-              <Link
-                key={s.id}
-                href="/admin/layanan"
-                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-stone-50 border border-stone-200/60 text-xs hover:border-primary-300"
-              >
-                <div className="min-w-0">
-                  <p className="font-semibold text-stone-800 truncate">
-                    {s.senderName} <span className="font-normal text-stone-400">• {TYPE_LABEL[s.type]}</span>
-                  </p>
-                  <p className="text-stone-500 truncate">{s.subject}</p>
-                </div>
-                <div className="text-right shrink-0">
-                  <span className="text-stone-400 text-[11px] block">{s.ago}</span>
-                  {s.status === "PENDING" && <Badge variant="warning">Baru</Badge>}
-                </div>
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
-
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-stone-100 pb-4">
             <h2 className="font-heading font-semibold text-base text-stone-900">Antrean Moderasi Ulasan</h2>

@@ -6,6 +6,8 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd, eventLd } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/seo";
+import { getT } from "@/lib/i18n/server";
+import { localizeDate } from "@/lib/i18n";
 import { SectionHero } from "@/components/public/section/section-hero";
 import { RecommendationSection } from "@/components/public/section/recommendations";
 import { pickHero, tileIcon } from "@/components/public/section/helpers";
@@ -24,6 +26,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function BudayaEventPage({ searchParams }: { searchParams: Promise<{ kategori?: string }> }) {
   const { kategori } = await searchParams;
+  const { t, lang } = await getT();
   const [allEvents, settings] = await Promise.all([getPublishedEvents(), getSiteSettings()]);
   const events = kategori ? allEvents.filter((e) => slugify(e.category) === kategori) : allEvents;
   const cats = [...new Set(allEvents.map((e) => e.category))].slice(0, 4);
@@ -80,10 +83,10 @@ export default async function BudayaEventPage({ searchParams }: { searchParams: 
       <section id="katalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 py-14 sm:py-20 scroll-mt-24">
         <div className="border-b border-stone-200 pb-4">
           <span className="text-xs uppercase tracking-widest text-secondary-600 font-bold block">
-            Agenda Resmi 2026
+            {t("Agenda Resmi 2026")}
           </span>
           <h2 className="font-editorial text-3xl font-bold text-primary-950 mt-1">
-            Kalender Acara Tahunan
+            {t("Kalender Acara Tahunan")}
           </h2>
         </div>
 
@@ -97,11 +100,11 @@ export default async function BudayaEventPage({ searchParams }: { searchParams: 
               <CardPhoto src={ev.imageUrl} alt={ev.title} />
               <div className="flex items-center justify-between">
                 <Badge variant="primary" className="text-xs">
-                  {ev.category}
+                  {t(ev.category)}
                 </Badge>
                 <div className="flex items-center gap-1.5 text-xs text-secondary-600 font-bold bg-secondary-50 px-3 py-1 rounded-full">
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>{ev.date}</span>
+                  <span>{localizeDate(lang, ev.date)}</span>
                 </div>
               </div>
 
@@ -126,10 +129,10 @@ export default async function BudayaEventPage({ searchParams }: { searchParams: 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pb-20">
         <div className="border-b border-stone-200 pb-4">
           <span className="text-xs uppercase tracking-widest text-secondary-600 font-bold block">
-            Warisan Leluhur
+            {t("Warisan Leluhur")}
           </span>
           <h2 className="font-editorial text-3xl font-bold text-primary-950 mt-1">
-            Kesenian & Tradisi Luhur
+            {t("Kesenian & Tradisi Luhur")}
           </h2>
         </div>
 
@@ -145,10 +148,10 @@ export default async function BudayaEventPage({ searchParams }: { searchParams: 
                   <Icon className="w-6 h-6" />
                 </div>
                 <h4 className="font-heading font-bold text-base text-stone-900">
-                  {art.name}
+                  {t(art.name)}
                 </h4>
                 <p className="text-xs text-stone-600 leading-relaxed font-body">
-                  {art.desc}
+                  {t(art.desc)}
                 </p>
               </div>
             );

@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd, itemListLd } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/seo";
+import { getT } from "@/lib/i18n/server";
 import { SectionHero } from "@/components/public/section/section-hero";
 import { RecommendationSection } from "@/components/public/section/recommendations";
 import { pickHero, tileIcon } from "@/components/public/section/helpers";
@@ -24,6 +25,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function UmkmPage({ searchParams }: { searchParams: Promise<{ kategori?: string }> }) {
   const { kategori } = await searchParams;
+  const { t } = await getT();
   const [allUmkm, settings] = await Promise.all([getPublishedBusinesses(), getSiteSettings()]);
   const umkmList = kategori ? allUmkm.filter((u) => slugify(u.tag) === kategori) : allUmkm;
   const tags = [...new Set(allUmkm.map((u) => u.tag))].slice(0, 4);
@@ -47,7 +49,7 @@ export default async function UmkmPage({ searchParams }: { searchParams: Promise
         image={pickHero(settings.heroPageUmkm, allUmkm.find((u) => u.imageUrl)?.imageUrl, settings.heroBgUrl)}
         title={["UMKM", "Purbalingga"]}
         subtitle="Produk unggulan pelaku usaha lokal: dari knalpot, batik, hingga gula kelapa organik"
-        tiles={tags.map((t) => ({ label: t, href: `/umkm?kategori=${slugify(t)}#katalog`, Icon: tileIcon(t, ShoppingBag) }))}
+        tiles={tags.map((tag) => ({ label: tag, href: `/umkm?kategori=${slugify(tag)}#katalog`, Icon: tileIcon(tag, ShoppingBag) }))}
       />
       <RecommendationSection
         id="rekomendasi"
@@ -61,14 +63,14 @@ export default async function UmkmPage({ searchParams }: { searchParams: Promise
         <div className="border-b border-stone-200 pb-4 flex items-center justify-between">
           <div>
             <span className="text-xs uppercase tracking-widest text-secondary-600 font-bold block">
-              Sentra Kreatif
+              {t("Sentra Kreatif")}
             </span>
             <h2 className="font-editorial text-3xl font-bold text-primary-950 mt-1">
-              Direktori Produk Unggulan Daerah
+              {t("Direktori Produk Unggulan Daerah")}
             </h2>
           </div>
           <span className="text-xs text-stone-500 hidden sm:inline">
-            ✦ Menopang Ekonomi Kerakyatan
+            ✦ {t("Menopang Ekonomi Kerakyatan")}
           </span>
         </div>
 
@@ -83,7 +85,7 @@ export default async function UmkmPage({ searchParams }: { searchParams: Promise
                 <CardPhoto src={item.imageUrl} alt={item.name} />
                 <div className="flex items-center justify-between">
                   <Badge variant="secondary" className="text-xs">
-                    {item.tag}
+                    {t(item.tag)}
                   </Badge>
                   <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-700 flex items-center justify-center">
                     <ShoppingBag className="w-5 h-5" />
@@ -96,7 +98,7 @@ export default async function UmkmPage({ searchParams }: { searchParams: Promise
 
                 <div className="flex items-center gap-1.5 text-xs text-stone-500">
                   <MapPin className="w-3.5 h-3.5 text-secondary-500 shrink-0" />
-                  <span>Kawasan {item.district}</span>
+                  <span>{t("Kawasan {name}", { name: item.district })}</span>
                 </div>
 
                 <p className="text-xs text-stone-600 leading-relaxed font-body">

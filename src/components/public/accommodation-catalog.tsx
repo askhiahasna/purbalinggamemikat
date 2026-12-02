@@ -6,6 +6,7 @@ import { Search, MapPin, Phone, Globe, MessageCircle, Map as MapIcon, BedDouble,
 import { CoverImage } from "@/components/ui/cover-image";
 import { priceRangeLabel, waLink } from "@/lib/contact";
 import type { PublicAccommodation } from "@/server/queries/accommodation";
+import { useT } from "@/components/public/language-provider";
 
 const PRICE_FILTERS = [
   { id: "semua", label: "Semua harga" },
@@ -28,6 +29,7 @@ const safeHttp = (u: string | null) => (u && /^https?:\/\//i.test(u) ? u : null)
 const telHref = (p: string | null) => (p && /^[0-9+\s()-]{6,25}$/.test(p) ? `tel:${p.replace(/[^\d+]/g, "")}` : null);
 
 export function AccommodationCatalog({ items, initialType = "semua" }: { items: PublicAccommodation[]; initialType?: string }) {
+  const { t } = useT();
   const [q, setQ] = React.useState("");
   const [type, setType] = React.useState(initialType);
   const [seenType, setSeenType] = React.useState(initialType);
@@ -65,7 +67,7 @@ export function AccommodationCatalog({ items, initialType = "semua" }: { items: 
     <div className="pb-0">
 
       <section id="katalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 scroll-mt-24 space-y-8">
-        <h2 className="font-display font-semibold text-center text-3xl sm:text-5xl text-primary-800">Semua Penginapan</h2>
+        <h2 className="font-display font-semibold text-center text-3xl sm:text-5xl text-primary-800">{t("Semua Penginapan")}</h2>
         <div className="bg-white rounded-3xl border border-stone-200/80 shadow-lg p-4 sm:p-6 space-y-4">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
@@ -73,53 +75,53 @@ export function AccommodationCatalog({ items, initialType = "semua" }: { items: 
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Cari nama, kecamatan, atau fasilitas (mis. sarapan, wifi)..."
-              aria-label="Cari penginapan"
+              placeholder={t("Cari nama, kecamatan, atau fasilitas (mis. sarapan, wifi)...")}
+              aria-label={t("Cari penginapan")}
               className="w-full pl-10 pr-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:border-primary-500"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Jenis" className={field}>
-              <option value="semua">Semua jenis</option>
+            <select value={type} onChange={(e) => setType(e.target.value)} aria-label={t("Jenis")} className={field}>
+              <option value="semua">{t("Semua jenis")}</option>
               {types.map(([v, l]) => (
                 <option key={v} value={v}>
-                  {l}
+                  {t(l)}
                 </option>
               ))}
             </select>
-            <select value={district} onChange={(e) => setDistrict(e.target.value)} aria-label="Kecamatan" className={field}>
-              <option value="semua">Semua kecamatan</option>
+            <select value={district} onChange={(e) => setDistrict(e.target.value)} aria-label={t("Kecamatan")} className={field}>
+              <option value="semua">{t("Semua kecamatan")}</option>
               {districts.map((d) => (
                 <option key={d} value={d}>
                   {d}
                 </option>
               ))}
             </select>
-            <select value={price} onChange={(e) => setPrice(e.target.value)} aria-label="Harga" className={field}>
+            <select value={price} onChange={(e) => setPrice(e.target.value)} aria-label={t("Harga")} className={field}>
               {PRICE_FILTERS.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.label}
+                  {t(p.label)}
                 </option>
               ))}
             </select>
             <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-800 hover:underline cursor-pointer ml-auto">
-              <RotateCcw className="w-3.5 h-3.5" /> Atur ulang
+              <RotateCcw className="w-3.5 h-3.5" /> {t("Atur ulang")}
             </button>
           </div>
           <p className="text-xs text-stone-500" aria-live="polite">
-            Menampilkan {filtered.length} dari {items.length} penginapan
+            {t("Menampilkan {n} dari {total} penginapan", { n: filtered.length, total: items.length })}
           </p>
         </div>
 
         {filtered.length === 0 ? (
           <div className="text-center py-16 text-sm text-stone-500 bg-white rounded-3xl border border-dashed border-stone-300">
-            {items.length === 0 ? "Data penginapan belum tersedia." : "Tidak ada penginapan yang cocok dengan filter."}
+            {items.length === 0 ? t("Data penginapan belum tersedia.") : t("Tidak ada penginapan yang cocok dengan filter.")}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filtered.map((a) => {
               const price = priceRangeLabel(a.priceFrom, a.priceTo);
-              const wa = waLink(a.whatsappNumber, `Halo, saya ingin bertanya tentang ${a.name} (dari Purbalingga Memikat).`);
+              const wa = waLink(a.whatsappNumber, t("Halo, saya ingin bertanya tentang {name} (dari Purbalingga Memikat).", { name: a.name }));
               const tel = telHref(a.phone);
               const web = safeHttp(a.websiteUrl);
               return (
@@ -133,7 +135,7 @@ export function AccommodationCatalog({ items, initialType = "semua" }: { items: 
                     <CoverImage src={a.imageUrl} alt={a.name} sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" />
                     {!a.imageUrl && <BedDouble className="w-12 h-12 text-secondary-400/60" />}
                     <span className="absolute top-3 left-3 bg-black/50 backdrop-blur-xs text-[11px] font-semibold text-secondary-300 px-2.5 py-1 rounded-md border border-white/10">
-                      {a.typeLabel}
+                      {t(a.typeLabel)}
                     </span>
                   </div>
                   <div className="p-5 flex-1 flex flex-col gap-3">
@@ -141,7 +143,7 @@ export function AccommodationCatalog({ items, initialType = "semua" }: { items: 
                       <h2 className="font-heading font-bold text-base text-stone-900 leading-snug">{a.name}</h2>
                       <p className="flex items-center gap-1.5 text-xs text-stone-500">
                         <MapPin className="w-3.5 h-3.5 text-secondary-500 shrink-0" />
-                        Kec. {a.district}
+                        {t("Kec. {name}", { name: a.district })}
                       </p>
                     </div>
                     <p className="text-xs text-stone-600 line-clamp-3 leading-relaxed">{a.description}</p>
@@ -160,10 +162,10 @@ export function AccommodationCatalog({ items, initialType = "semua" }: { items: 
                         {price ? (
                           <>
                             <span className="font-bold text-primary-800">{price}</span>
-                            <span className="text-xs text-stone-500"> / malam</span>
+                            <span className="text-xs text-stone-500"> {t("/ malam")}</span>
                           </>
                         ) : (
-                          <span className="text-xs text-stone-500">Tarif: hubungi pengelola</span>
+                          <span className="text-xs text-stone-500">{t("Tarif: hubungi pengelola")}</span>
                         )}
                       </p>
                       <div className="flex flex-wrap gap-2 text-xs font-semibold">
@@ -174,7 +176,7 @@ export function AccommodationCatalog({ items, initialType = "semua" }: { items: 
                         )}
                         {tel && (
                           <a href={tel} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors">
-                            <Phone className="w-3.5 h-3.5" /> Telepon
+                            <Phone className="w-3.5 h-3.5" /> {t("Telepon")}
                           </a>
                         )}
                         {web && (
@@ -184,7 +186,7 @@ export function AccommodationCatalog({ items, initialType = "semua" }: { items: 
                         )}
                         {a.latitude !== null && a.longitude !== null && (
                           <Link href={`/peta?akomodasi=${encodeURIComponent(a.slug)}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50 transition-colors">
-                            <MapIcon className="w-3.5 h-3.5" /> Peta
+                            <MapIcon className="w-3.5 h-3.5" /> {t("Peta")}
                           </Link>
                         )}
                       </div>

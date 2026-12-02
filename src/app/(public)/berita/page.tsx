@@ -7,6 +7,8 @@ import Link from "next/link";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbLd, itemListLd } from "@/lib/structured-data";
 import { pageMetadata } from "@/lib/seo";
+import { getT } from "@/lib/i18n/server";
+import { localizeDate, localizeReadTime } from "@/lib/i18n";
 import { SectionHero } from "@/components/public/section/section-hero";
 import { RecommendationSection } from "@/components/public/section/recommendations";
 import { pickHero, tileIcon } from "@/components/public/section/helpers";
@@ -25,6 +27,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function BeritaPage({ searchParams }: { searchParams: Promise<{ kategori?: string }> }) {
   const { kategori } = await searchParams;
+  const { t, lang } = await getT();
   const [allArticles, settings] = await Promise.all([getPublishedArticles(), getSiteSettings()]);
   const articles = kategori ? allArticles.filter((a) => slugify(a.category) === kategori) : allArticles;
   const cats = [...new Set(allArticles.map((a) => a.category))].slice(0, 4);
@@ -61,10 +64,10 @@ export default async function BeritaPage({ searchParams }: { searchParams: Promi
       <section id="katalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 py-14 sm:py-20 scroll-mt-24">
         <div className="border-b border-stone-200 pb-4 flex items-center justify-between">
           <h2 className="font-editorial text-3xl font-bold text-primary-950">
-            Arsip Warta Terkini
+            {t("Arsip Warta Terkini")}
           </h2>
           <span className="text-xs text-stone-500">
-            Menampilkan {articles.length} berita
+            {t("Menampilkan {n} berita", { n: articles.length })}
           </span>
         </div>
 
@@ -79,7 +82,7 @@ export default async function BeritaPage({ searchParams }: { searchParams: Promi
                 <div className="h-44 bg-gradient-to-br from-primary-900 to-primary-950 p-6 flex flex-col justify-between text-white relative isolate overflow-hidden">
                   <CoverImage src={art.imageUrl} alt={art.title} sizes="(min-width: 768px) 50vw, 100vw" />
                   <Badge variant="secondary" className="self-start text-[10px]">
-                    {art.category}
+                    {t(art.category)}
                   </Badge>
                   <Newspaper className="w-10 h-10 text-secondary-400/50 self-end" />
                 </div>
@@ -88,12 +91,12 @@ export default async function BeritaPage({ searchParams }: { searchParams: Promi
                   <div className="flex items-center gap-3 text-xs text-stone-400">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 text-secondary-500" />
-                      {art.date}
+                      {localizeDate(lang, art.date)}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
-                      {art.readTime}
+                      {localizeReadTime(lang, art.readTime)}
                     </span>
                   </div>
 
@@ -111,7 +114,7 @@ export default async function BeritaPage({ searchParams }: { searchParams: Promi
 
               <div className="p-6 pt-0 border-t border-stone-100 flex items-center justify-end text-xs mt-3">
                 <span className="text-secondary-600 font-semibold inline-flex items-center gap-1 group-hover:underline">
-                  Baca Selengkapnya <ArrowRight className="w-3 h-3" />
+                  {t("Baca Selengkapnya")} <ArrowRight className="w-3 h-3" />
                 </span>
               </div>
             </div>

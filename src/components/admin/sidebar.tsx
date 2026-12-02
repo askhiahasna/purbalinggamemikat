@@ -72,7 +72,7 @@ export function AdminSidebar({
     >
       {/* Brand Header: logo dari Pengaturan (fallback ikon kompas) */}
       <div className="h-16 px-5 flex items-center gap-3 border-b border-primary-900/80 shrink-0">
-        <BrandMark logoUrl={logoUrl} className="w-9 h-9" />
+        <BrandMark logoUrl={logoUrl} className="w-9 h-9" framed />
         <div className="min-w-0 flex-1">
           <span className="font-brand text-base text-white block leading-tight truncate">{siteName}</span>
           <span className="text-[10px] uppercase tracking-wider text-secondary-400 font-semibold block font-heading">CMS Backoffice</span>

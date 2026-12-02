@@ -29,8 +29,8 @@ export async function getStaffDashboard(opts: { includeUsers: boolean }) {
   const now = new Date();
   const [
     dest, culinary, event, business, article, accommodation,
-    upcomingEvents, pendingReviews, pendingSubs, pendingByType,
-    noPhoto, umkmDrafts, recentSubs, reviewQueue, nextEvents, userRoles,
+    upcomingEvents, pendingReviews,
+    noPhoto, umkmDrafts, reviewQueue, nextEvents, userRoles,
   ] = await Promise.all([
     prisma.destination.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.culinary.groupBy({ by: ["status"], _count: { _all: true } }),
@@ -40,16 +40,8 @@ export async function getStaffDashboard(opts: { includeUsers: boolean }) {
     prisma.accommodation.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.event.count({ where: { status: "PUBLISHED", OR: [{ startDate: { gte: now } }, { endDate: { gte: now } }] } }),
     prisma.review.count({ where: { isApproved: false } }),
-    prisma.publicSubmission.count({ where: { status: "PENDING" } }),
-    prisma.publicSubmission.groupBy({ by: ["type"], where: { status: "PENDING" }, _count: { _all: true } }),
     prisma.destination.count({ where: { status: "PUBLISHED", images: { none: {} } } }),
     prisma.business.count({ where: { status: "DRAFT" } }),
-    prisma.publicSubmission.findMany({
-      where: { status: { not: "RESOLVED" } },
-      orderBy: [{ createdAt: "desc" }],
-      take: 5,
-      select: { id: true, type: true, status: true, senderName: true, subject: true, createdAt: true },
-    }),
     prisma.review.findMany({
       where: { isApproved: false },
       orderBy: { createdAt: "desc" },
@@ -67,9 +59,6 @@ export async function getStaffDashboard(opts: { includeUsers: boolean }) {
       : Promise.resolve(null),
   ]);
 
-  const byType: Record<string, number> = {};
-  for (const t of pendingByType) byType[t.type] = t._count._all;
-
   return {
     destinations: toCounts(dest),
     culinary: toCounts(culinary),
@@ -78,11 +67,8 @@ export async function getStaffDashboard(opts: { includeUsers: boolean }) {
     articles: toCounts(article),
     accommodations: toCounts(accommodation),
     pendingReviews,
-    pendingSubs,
-    pendingByType: byType,
     destinationsWithoutPhoto: noPhoto,
     umkmDrafts,
-    recentSubs: recentSubs.map((s) => ({ ...s, ago: timeAgo(s.createdAt) })),
     reviewQueue: reviewQueue.map((r) => ({
       id: r.id,
       author: r.authorName,

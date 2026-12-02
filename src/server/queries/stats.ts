@@ -4,8 +4,10 @@ import { PURBALINGGA_DISTRICTS } from "@/lib/constants";
 
 export interface HomeStat {
   value: number;
+  /** Teks Indonesia (kunci terjemahan); `vars` mengisi {placeholder}. */
   label: string;
   subtext: string;
+  vars?: Record<string, string | number>;
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
@@ -37,15 +39,17 @@ async function getHomeStatsUncached(): Promise<HomeStat[]> {
   }).length;
 
   const catNames = categories.map((c) => c.category.name);
-  const catText = catNames.length
-    ? catNames.slice(0, 3).join(", ") + (catNames.length > 3 ? ` +${catNames.length - 3} kategori` : "")
-    : "Belum ada destinasi terbit";
+  const catStat: Pick<HomeStat, "subtext" | "vars"> = !catNames.length
+    ? { subtext: "Belum ada destinasi terbit" }
+    : catNames.length > 3
+      ? { subtext: "{names} +{more} kategori", vars: { names: catNames.slice(0, 3).join(", "), more: catNames.length - 3 } }
+      : { subtext: "{names}", vars: { names: catNames.join(", ") } };
 
   return [
-    { value: destinations, label: "Destinasi Wisata", subtext: catText },
-    { value: covered, label: "Kecamatan Terjangkau", subtext: `dari ${PURBALINGGA_DISTRICTS.length} kecamatan memiliki konten` },
-    { value: culinary + businesses, label: "Kuliner & UMKM", subtext: `${culinary} kuliner • ${businesses} UMKM` },
-    { value: desaWisata + accommodations, label: "Desa Wisata & Penginapan", subtext: `${desaWisata} desa wisata • ${accommodations} penginapan` },
+    { value: destinations, label: "Destinasi Wisata", ...catStat },
+    { value: covered, label: "Kecamatan Terjangkau", subtext: "dari {n} kecamatan memiliki konten", vars: { n: PURBALINGGA_DISTRICTS.length } },
+    { value: culinary + businesses, label: "Kuliner & UMKM", subtext: "{a} kuliner • {b} UMKM", vars: { a: culinary, b: businesses } },
+    { value: desaWisata + accommodations, label: "Desa Wisata & Penginapan", subtext: "{a} desa wisata • {b} penginapan", vars: { a: desaWisata, b: accommodations } },
   ];
 }
 

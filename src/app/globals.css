@@ -145,6 +145,11 @@ html {
   border-right-color: #174c3c;
   animation: pm-spin 0.8s linear infinite;
 }
+.pm-spinner--light {
+  border-color: rgb(255 255 255 / 0.2);
+  border-top-color: #d7a94b;
+  border-right-color: #ffffff;
+}
 @keyframes pm-spin {
   to {
     transform: rotate(360deg);

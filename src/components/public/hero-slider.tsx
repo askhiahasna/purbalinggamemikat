@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, ArrowRight, MapPin, Sparkles } from "lucide-react";
 import { SiteSettings } from "@/lib/data/cms-store";
 import { CoverImage } from "@/components/ui/cover-image";
+import { useT } from "@/components/public/language-provider";
 
 export interface HeroDestination {
   id: string;
@@ -30,6 +31,7 @@ const subscribeMq = (cb: () => void) => {
 };
 
 export function HeroSlider({ settings, destinations }: { settings: SiteSettings; destinations: HeroDestination[] }) {
+  const { t } = useT();
   const [bgFailed, setBgFailed] = React.useState(false);
   const [index, setIndex] = React.useState(0);
   const perView = React.useSyncExternalStore(subscribeMq, () => (window.matchMedia(MQ).matches ? 2 : 1), () => 2);
@@ -106,12 +108,12 @@ export function HeroSlider({ settings, destinations }: { settings: SiteSettings;
               <span className="font-brand text-xs sm:text-sm uppercase tracking-widest px-3 py-1 rounded-full bg-secondary-500 text-primary-950 font-normal shadow-sm">
                 {settings.siteName || "Purbalingga Memikat"}
               </span>
-              <span className="text-xs text-secondary-200 font-semibold tracking-wide">✦ {settings.heroBadge || "Bumi Perwira"}</span>
+              <span className="text-xs text-secondary-200 font-semibold tracking-wide">✦ {t(settings.heroBadge || "Bumi Perwira")}</span>
             </div>
 
             <div className="space-y-1">
               <span className="font-heading text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-white block [text-shadow:0_2px_14px_rgb(0_0_0/0.45)]">
-                {settings.heroTitlePrefix || "Welcome to"}
+                {t(settings.heroTitlePrefix || "Welcome to")}
               </span>
               <h1 className="font-editorial text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-secondary-400 leading-[1.05] [text-shadow:0_3px_18px_rgb(0_0_0/0.45)]">
                 {settings.heroTitleMain || "Purbalingga"}
@@ -119,7 +121,7 @@ export function HeroSlider({ settings, destinations }: { settings: SiteSettings;
             </div>
 
             <p className="font-body text-sm sm:text-base text-white max-w-xl mx-auto lg:mx-0 leading-relaxed [text-shadow:0_1px_10px_rgb(0_0_0/0.5)]">
-              {settings.heroSubtitle}
+              {t(settings.heroSubtitle)}
             </p>
 
             <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
@@ -127,7 +129,7 @@ export function HeroSlider({ settings, destinations }: { settings: SiteSettings;
                 href="/destinasi"
                 className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-secondary-500 hover:bg-secondary-400 text-primary-950 font-heading font-bold text-sm shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                Mulai Eksplorasi
+                {t("Mulai Eksplorasi")}
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Link>
               <Link
@@ -135,7 +137,7 @@ export function HeroSlider({ settings, destinations }: { settings: SiteSettings;
                 className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/50 font-heading font-semibold text-sm backdrop-blur-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <Sparkles className="w-4 h-4 mr-2 text-secondary-300" />
-                Kuliner Khas
+                {t("Kuliner Khas")}
               </Link>
             </div>
           </div>
@@ -143,13 +145,13 @@ export function HeroSlider({ settings, destinations }: { settings: SiteSettings;
           {/* Kanan: carousel destinasi (geser halus) */}
           <div className="lg:col-span-6 space-y-4 min-w-0">
             <div className="flex items-center justify-between pb-1">
-              <span className="text-xs uppercase tracking-wider text-white font-bold font-heading [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">Destinasi Unggulan</span>
+              <span className="text-xs uppercase tracking-wider text-white font-bold font-heading [text-shadow:0_1px_8px_rgb(0_0_0/0.5)]">{t("Destinasi Unggulan")}</span>
               {canSlide && (
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={prev}
-                    aria-label="Destinasi sebelumnya"
+                    aria-label={t("Destinasi sebelumnya")}
                     className="w-9 h-9 rounded-full bg-white/15 hover:bg-secondary-500 text-white hover:text-primary-950 flex items-center justify-center border border-white/40 transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5" />
@@ -157,7 +159,7 @@ export function HeroSlider({ settings, destinations }: { settings: SiteSettings;
                   <button
                     type="button"
                     onClick={next}
-                    aria-label="Destinasi berikutnya"
+                    aria-label={t("Destinasi berikutnya")}
                     className="w-9 h-9 rounded-full bg-white/15 hover:bg-secondary-500 text-white hover:text-primary-950 flex items-center justify-center border border-white/40 transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -168,14 +170,14 @@ export function HeroSlider({ settings, destinations }: { settings: SiteSettings;
 
             {count === 0 ? (
               <div className="rounded-2xl border border-white/25 bg-black/25 p-8 text-center text-xs text-white">
-                Destinasi unggulan akan tampil di sini setelah ditambahkan melalui CMS.
+                {t("Destinasi unggulan akan tampil di sini setelah ditambahkan melalui CMS.")}
               </div>
             ) : (
               <div
                 className="overflow-hidden -mx-2 touch-pan-y"
                 role="region"
                 aria-roledescription="carousel"
-                aria-label="Destinasi unggulan"
+                aria-label={t("Destinasi unggulan")}
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}
                 onPointerUp={endGesture}
@@ -202,19 +204,19 @@ export function HeroSlider({ settings, destinations }: { settings: SiteSettings;
 
                           <div className="absolute top-4 left-4 z-10">
                             <span className="px-2.5 py-1 rounded-md bg-black/55 backdrop-blur-xs text-[11px] font-bold text-secondary-200 border border-white/20">
-                              {item.category}
+                              {t(item.category)}
                             </span>
                           </div>
 
                           <div className="relative z-10 space-y-2">
                             <div className="flex items-center gap-1.5 text-xs text-white">
                               <MapPin className="w-3.5 h-3.5 text-secondary-300 shrink-0" />
-                              <span>Kec. {item.district}</span>
+                              <span>{t("Kec. {name}", { name: item.district })}</span>
                             </div>
                             <h3 className="font-editorial text-2xl font-bold text-white tracking-wide group-hover:text-secondary-300 transition-colors uppercase">{item.name}</h3>
                             <p className="text-xs text-stone-100 line-clamp-2 leading-relaxed font-body">{item.desc}</p>
                             <Link href={`/destinasi/${item.slug}`} className="inline-flex items-center text-xs font-bold text-secondary-300 hover:text-secondary-200 pt-2">
-                              Lihat Info Lengkap <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
+                              {t("Lihat Info Lengkap")} <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
                             </Link>
                           </div>
                         </div>
@@ -232,7 +234,7 @@ export function HeroSlider({ settings, destinations }: { settings: SiteSettings;
                     key={idx}
                     type="button"
                     onClick={() => setIndex(idx)}
-                    aria-label={`Tampilkan slide ${idx + 1}`}
+                    aria-label={t("Tampilkan slide {n}", { n: idx + 1 })}
                     aria-current={current === idx}
                     className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${current === idx ? "w-6 bg-secondary-500" : "w-2 bg-white/50 hover:bg-white/80"}`}
                   />

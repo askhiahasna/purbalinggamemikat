@@ -1,14 +1,18 @@
 import Image from "next/image";
 import { Compass } from "lucide-react";
 
-/** Lambang merek: logo unggahan admin (next/image) atau ikon kompas bawaan. */
-export function BrandMark({ logoUrl, className = "w-10 h-10" }: { logoUrl?: string; className?: string }) {
+/**
+ * Lambang merek: logo unggahan admin (next/image) atau ikon kompas bawaan.
+ * Default tanpa bingkai (gambar tampil langsung); `framed` memberi kotak berlatar untuk konteks admin.
+ */
+export function BrandMark({ logoUrl, className = "w-11 h-11", framed = false }: { logoUrl?: string; className?: string; framed?: boolean }) {
+  const frame = framed ? "rounded-xl bg-primary-800 border border-secondary-400/50 shadow-md overflow-hidden" : "";
   return (
-    <div className={`relative ${className} rounded-xl bg-primary-800 border border-secondary-400/50 flex items-center justify-center shadow-md overflow-hidden shrink-0`}>
+    <div className={`relative ${className} ${frame} flex items-center justify-center shrink-0`}>
       {logoUrl ? (
-        <Image src={logoUrl} alt="" fill sizes="48px" className="object-contain p-1" />
+        <Image src={logoUrl} alt="" fill sizes="64px" className={`object-contain ${framed ? "p-1" : ""}`} />
       ) : (
-        <Compass className="w-6 h-6 text-secondary-400" aria-hidden="true" />
+        <Compass className={`${framed ? "w-6 h-6" : "w-full h-full"} text-secondary-400`} aria-hidden="true" />
       )}
     </div>
   );

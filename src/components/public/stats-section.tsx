@@ -1,6 +1,7 @@
 import { MapPin, Landmark, Utensils, Hotel } from "lucide-react";
 import { CoverImage } from "@/components/ui/cover-image";
 import { CountUp } from "@/components/ui/count-up";
+import { getT } from "@/lib/i18n/server";
 
 const CARD_STYLE = [
   { icon: MapPin, gradient: "from-emerald-900 to-teal-950" },
@@ -10,25 +11,26 @@ const CARD_STYLE = [
 ];
 
 /** `stats`: angka nyata dari database (getHomeStats). `images`: satu URL per kartu (null = gradient). */
-export function StatsSection({
+export async function StatsSection({
   stats,
   images = [],
 }: {
-  stats: { value: number; label: string; subtext: string }[];
+  stats: { value: number; label: string; subtext: string; vars?: Record<string, string | number> }[];
   images?: (string | null)[];
 }) {
+  const { t } = await getT();
   return (
     <section className="py-20 bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <span className="text-xs uppercase tracking-widest text-secondary-600 font-bold block">
-            Capaian & Data Wilayah
+            {t("Capaian & Data Wilayah")}
           </span>
           <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-primary-950">
-            Statistik Purbalingga Memikat
+            {t("Statistik Purbalingga Memikat")}
           </h2>
           <p className="text-stone-600 text-sm font-body">
-            Potensi dan capaian sektor pariwisata serta ekonomi kreatif Kabupaten Purbalingga.
+            {t("Potensi dan capaian sektor pariwisata serta ekonomi kreatif Kabupaten Purbalingga.")}
           </p>
         </div>
 
@@ -56,12 +58,12 @@ export function StatsSection({
                     <CountUp value={item.value} />
                   </span>
                   <p className="font-heading font-semibold text-sm sm:text-base text-white">
-                    {item.label}
+                    {t(item.label)}
                   </p>
                 </div>
 
                 <div className="relative z-10 pt-4 mt-4 border-t border-white/10 text-[11px] sm:text-xs text-stone-300">
-                  {item.subtext}
+                  {t(item.subtext, item.vars)}
                 </div>
               </div>
             );

@@ -5,6 +5,7 @@ import * as React from "react";
 import Link from "next/link";
 import type * as Leaflet from "leaflet";
 import { MapPin } from "lucide-react";
+import { useT } from "@/components/public/language-provider";
 
 export interface PreviewPoint {
   lat: number;
@@ -19,6 +20,7 @@ const TILE_ATTR = process.env.NEXT_PUBLIC_MAP_ATTRIBUTION || '&copy; <a href="ht
 
 /** Pratinjau peta tanpa interaksi (seluruh area adalah tautan ke peta lengkap). */
 export function MapPreview({ points, href, label }: { points: PreviewPoint[]; href: string; label: string }) {
+  const { t } = useT();
   const boxRef = React.useRef<HTMLDivElement>(null);
   const [ready, setReady] = React.useState(false);
   // Induk sering membuat array `points` baru di tiap render; kunci berdasarkan isinya agar peta tidak dibuat ulang.
@@ -69,10 +71,10 @@ export function MapPreview({ points, href, label }: { points: PreviewPoint[]; hr
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-stone-500 text-xs text-center p-6">
           <MapPin className="w-8 h-8 text-primary-800/60" />
-          Titik lokasi belum tersedia. Tambahkan koordinat di CMS agar tampil di peta.
+          {t("Titik lokasi belum tersedia. Tambahkan koordinat di CMS agar tampil di peta.")}
         </div>
       )}
-      {stablePoints.length > 0 && !ready && <div className="absolute inset-0 flex items-center justify-center text-xs text-stone-500">Memuat peta...</div>}
+      {stablePoints.length > 0 && !ready && <div className="absolute inset-0 flex items-center justify-center text-xs text-stone-500">{t("Memuat peta...")}</div>}
       <Link href={href} aria-label={label} className="absolute inset-0 z-[500] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary-800" />
     </div>
   );

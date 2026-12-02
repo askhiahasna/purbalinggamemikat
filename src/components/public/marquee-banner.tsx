@@ -1,7 +1,8 @@
 import { getSiteSettings } from "@/server/queries/settings";
+import { getT } from "@/lib/i18n/server";
 
 export async function MarqueeBanner() {
-  const settings = await getSiteSettings();
+  const [settings, { t }] = await Promise.all([getSiteSettings(), getT()]);
   const items = settings.marqueeItems && settings.marqueeItems.length > 0
     ? settings.marqueeItems
     : [
@@ -17,7 +18,7 @@ export async function MarqueeBanner() {
       <div className="animate-marquee whitespace-nowrap flex items-center gap-8 text-xs sm:text-sm font-heading font-bold uppercase tracking-widest">
         {[...items, ...items, ...items, ...items].map((text, idx) => (
           <span key={idx} className="flex items-center gap-6">
-            <span className="text-white drop-shadow-xs">{text}</span>
+            <span className="text-white drop-shadow-xs">{t(text)}</span>
             <span className="text-secondary-200">✦</span>
           </span>
         ))}

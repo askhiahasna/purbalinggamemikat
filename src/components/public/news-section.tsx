@@ -2,9 +2,12 @@ import Link from "next/link";
 import { ArrowRight, Calendar, Newspaper, Clock } from "lucide-react";
 import { getPublishedArticles } from "@/server/queries/content";
 import { CoverImage } from "@/components/ui/cover-image";
+import { getT } from "@/lib/i18n/server";
+import { localizeDate, localizeReadTime } from "@/lib/i18n";
 
 export async function NewsSection() {
-  const news = (await getPublishedArticles(4)).map((a) => ({ ...a, readTime: `${a.readTime} baca` }));
+  const { t, lang } = await getT();
+  const news = (await getPublishedArticles(4)).map((a) => ({ ...a, date: localizeDate(lang, a.date), readTime: localizeReadTime(lang, a.readTime) }));
 
   return (
     <section className="py-20 bg-mist">
@@ -12,17 +15,17 @@ export async function NewsSection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <span className="text-xs uppercase tracking-widest text-secondary-600 font-bold block">
-              Kabar & Informasi
+              {t("Kabar & Informasi")}
             </span>
             <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-primary-950">
-              Berita & Warta Terkini
+              {t("Berita & Warta Terkini")}
             </h2>
           </div>
           <Link
             href="/berita"
             className="inline-flex items-center text-xs sm:text-sm font-semibold text-primary-800 hover:text-secondary-600 transition-colors"
           >
-            Lihat Semua Berita
+            {t("Lihat Semua Berita")}
             <ArrowRight className="w-4 h-4 ml-1" />
           </Link>
         </div>
@@ -69,7 +72,7 @@ export async function NewsSection() {
 
                 <div className="pt-2">
                   <span className="text-xs font-semibold text-secondary-600 group-hover:underline inline-flex items-center gap-1">
-                    Baca Selengkapnya <ArrowRight className="w-3 h-3" />
+                    {t("Baca Selengkapnya")} <ArrowRight className="w-3 h-3" />
                   </span>
                 </div>
               </div>

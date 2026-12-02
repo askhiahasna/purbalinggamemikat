@@ -199,12 +199,13 @@ export async function getArticlesForAdmin() {
 
 export async function getReviewsForModeration() {
   const rows = await prisma.review.findMany({
-    include: { destination: { select: { name: true } } },
+    include: { destination: { select: { name: true, slug: true } } },
     orderBy: [{ isApproved: "asc" }, { createdAt: "desc" }],
   });
   return rows.map((r) => ({
     id: r.id,
     destination: r.destination.name,
+    destinationSlug: r.destination.slug,
     author: r.authorName,
     rating: r.rating,
     date: formatDateId(r.createdAt),

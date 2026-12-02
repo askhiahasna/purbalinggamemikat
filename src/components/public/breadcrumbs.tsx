@@ -10,12 +10,12 @@ export interface Crumb {
  * Jejak halaman (Beranda › Menu › Halaman ini). Item terakhir ditandai sebagai halaman aktif.
  * `tone="light"` untuk latar gelap (hero), `"dark"` untuk latar terang.
  */
-export function Breadcrumbs({ items, tone = "dark", className = "" }: { items: Crumb[]; tone?: "light" | "dark"; className?: string }) {
+export function Breadcrumbs({ items, tone = "dark", className = "", ariaLabel = "Jejak halaman" }: { items: Crumb[]; tone?: "light" | "dark"; className?: string; ariaLabel?: string }) {
   const base = tone === "light" ? "text-stone-300" : "text-stone-600";
   const hover = tone === "light" ? "hover:text-white" : "hover:text-primary-700";
   const current = tone === "light" ? "font-semibold text-white" : "font-semibold text-primary-950";
   return (
-    <nav aria-label="Jejak halaman" className={`${base} ${className}`}>
+    <nav aria-label={ariaLabel} className={`${base} ${className}`}>
       <ol className="flex flex-wrap items-center gap-1.5 text-xs">
         {items.map((c, i) => {
           const last = i === items.length - 1;

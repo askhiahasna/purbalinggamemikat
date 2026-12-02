@@ -15,7 +15,6 @@ const STATIC: { path: string; priority: number; changeFrequency: "daily" | "week
   { path: "/umkm", priority: 0.6, changeFrequency: "weekly" },
   { path: "/berita", priority: 0.7, changeFrequency: "daily" },
   { path: "/profil", priority: 0.5, changeFrequency: "monthly" },
-  { path: "/layanan", priority: 0.5, changeFrequency: "monthly" },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

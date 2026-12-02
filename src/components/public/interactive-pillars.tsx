@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useT } from "@/components/public/language-provider";
 import { ArrowRight, Mountain, Utensils, Calendar } from "lucide-react";
 
 export interface PillarContent {
@@ -44,7 +45,7 @@ function PillarFrame({
         <>
           <Image src={image} alt={alt} fill sizes={sizes} className="object-cover" />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
-          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-black/55 text-secondary-300 backdrop-blur-xs whitespace-nowrap">
+          <span className="absolute bottom-3 left-1/2 -translate-x-1/2 w-max max-w-[88%] text-center leading-tight text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-full bg-black/55 text-secondary-300 backdrop-blur-xs">
             {badge}
           </span>
         </>
@@ -61,6 +62,7 @@ function PillarFrame({
 }
 
 export function InteractivePillars({ content }: { content: [PillarContent, PillarContent, PillarContent] }) {
+  const { t } = useT();
   const [activeTab, setActiveTab] = React.useState<number>(0);
 
   const pillars = [
@@ -101,13 +103,13 @@ export function InteractivePillars({ content }: { content: [PillarContent, Pilla
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <span className="text-xs uppercase tracking-widest text-secondary-600 font-bold block font-heading">
-            Pilar Potensi Daerah
+            {t("Pilar Potensi Daerah")}
           </span>
           <h2 className="font-editorial text-3xl sm:text-4xl font-bold text-primary-950">
-            Tiga Pesona Utama Purbalingga
+            {t("Tiga Pesona Utama Purbalingga")}
           </h2>
           <p className="text-stone-600 text-sm font-body">
-            Sentuh atau arahkan kursor ke pilar untuk melihat cuplikan kekayaan daerah.
+            {t("Sentuh atau arahkan kursor ke pilar untuk melihat cuplikan kekayaan daerah.")}
           </p>
         </div>
 
@@ -154,7 +156,7 @@ export function InteractivePillars({ content }: { content: [PillarContent, Pilla
                       isActive ? "text-white" : "text-stone-900 group-hover:text-primary-800"
                     }`}
                   >
-                    {pillar.title}
+                    {t(pillar.title)}
                   </h3>
                 </div>
 
@@ -164,7 +166,7 @@ export function InteractivePillars({ content }: { content: [PillarContent, Pilla
                     image={content[idx].image}
                     alt={content[idx].imageAlt}
                     icon={Icon}
-                    badge={pillar.badge}
+                    badge={t(pillar.badge)}
                     active={isActive}
                     accent={pillar.accentColor}
                     className="w-40 h-52 rounded-[64px]"
@@ -179,7 +181,7 @@ export function InteractivePillars({ content }: { content: [PillarContent, Pilla
                       isActive ? "text-stone-200" : "text-stone-600"
                     }`}
                   >
-                    {content[idx].description}
+                    {t(content[idx].description)}
                   </p>
 
                   <Link
@@ -190,7 +192,7 @@ export function InteractivePillars({ content }: { content: [PillarContent, Pilla
                         : "text-primary-800 hover:text-primary-900"
                     }`}
                   >
-                    <span>Eksplorasi {pillar.title}</span>
+                    <span>{t("Eksplorasi {title}", { title: t(pillar.title) })}</span>
                     <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </div>
@@ -213,7 +215,7 @@ export function InteractivePillars({ content }: { content: [PillarContent, Pilla
                     : "text-stone-700 hover:bg-white/60"
                 }`}
               >
-                {p.number} {p.title.split(" ")[0]}
+                {p.number} {t(p.title).split(" ")[0]}
               </button>
             ))}
           </div>
@@ -229,7 +231,7 @@ export function InteractivePillars({ content }: { content: [PillarContent, Pilla
                       {current.number}
                     </span>
                     <h3 className="font-editorial text-xl font-bold uppercase mt-1">
-                      {current.title}
+                      {t(current.title)}
                     </h3>
                   </div>
                   <div className="w-12 h-12 rounded-2xl bg-white/10 text-secondary-400 flex items-center justify-center">
@@ -242,7 +244,7 @@ export function InteractivePillars({ content }: { content: [PillarContent, Pilla
                     image={content[activeTab].image}
                     alt={content[activeTab].imageAlt}
                     icon={Icon}
-                    badge={current.badge}
+                    badge={t(current.badge)}
                     active
                     accent={current.accentColor}
                     className="w-40 h-52 rounded-[56px]"
@@ -251,14 +253,14 @@ export function InteractivePillars({ content }: { content: [PillarContent, Pilla
                 </div>
 
                 <p className="text-xs text-stone-200 leading-relaxed text-center font-body">
-                  {content[activeTab].description}
+                  {t(content[activeTab].description)}
                 </p>
 
                 <Link
                   href={current.href}
                   className="w-full py-3 rounded-xl bg-secondary-500 hover:bg-secondary-400 text-primary-950 text-xs font-bold flex items-center justify-center gap-2 shadow-md cursor-pointer"
                 >
-                  <span>Buka Halaman {current.title}</span>
+                  <span>{t("Buka Halaman {title}", { title: t(current.title) })}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
